@@ -3,35 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
 <title>Suivi</title>
 <style>
-:root{--bg:#12161c;--card:#1b222b;--tx:#e8ecef;--mut:#8d99a6;--ok:#5fbf8f;--ko:#e07a6e;--wa:#e0b254;--ac:#6aa7e0;--ln:#26303b}
-*{box-sizing:border-box}
-body{margin:0;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,sans-serif}
+:root{--bg:#0e1116;--card:#171d27;--card2:#1e2632;--line:#28313e;--tx:#eef0f3;--mut:#8b95a3;--gold:#f0b954;--ok:#59c995;--ko:#e5766b;--wa:#e0b254;--ac:#7fb0ea;--ln:#28313e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--tx);background:radial-gradient(120% 55% at 50% -8%,#1c2535 0%,var(--bg) 62%) fixed;font:16px/1.4 system-ui,-apple-system,"SF Pro Text",sans-serif;font-variant-numeric:tabular-nums;padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
 main{max-width:560px;margin:0 auto}
-h1{font-size:1.4rem;margin:0 0 4px}
 a{color:var(--ac)}
-.s{color:var(--mut);font-size:.88rem;margin:0 0 12px}
-.card{background:var(--card);border-radius:12px;padding:14px;margin-top:12px}
-.k{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.k div{background:#222b36;border-radius:10px;padding:10px}
-.k b{display:block;font-size:1.25rem}
-.k small{color:var(--mut);font-size:.78rem}
-button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#0c1219;font-size:.95rem;font-weight:600}
-button.o{background:var(--card);color:var(--tx);border:1px solid #2c3743}
-button:disabled{opacity:.5}
-.hd{font-weight:600}
-.dt{color:var(--mut);font-size:.84rem;margin-top:2px}
-.bd{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.78rem;background:#2b3542;margin-right:6px}
-.bd.w{background:#244a39;color:var(--ok)}.bd.l{background:#4b2c29;color:var(--ko)}
+h1{font:600 1.95rem/1.1 ui-serif,"New York",Georgia,serif;letter-spacing:-.01em;margin:4px 0 8px}
+.s{color:var(--mut);font-size:.86rem;line-height:1.4;margin:0 0 12px}
+.nav{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:2px 0 14px}
+.nav a{flex:1;text-align:center;padding:8px 0;border-radius:10px;color:var(--mut);text-decoration:none;font-size:.9rem;font-weight:500}
+.nav a.on{background:var(--card2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+#tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 8px}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;width:auto;margin:0;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:.9rem;font-weight:500}
+#tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:600}
+.bar{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+#ref{width:auto;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--tx);font-size:.86rem;font-weight:500}
+#ref:disabled{opacity:.5}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.card h2{font-size:1rem;margin:0 0 8px}
+.hd{display:flex;justify-content:space-between;gap:10px;font:600 1.08rem/1.25 ui-serif,"New York",Georgia,serif}
+.hd span:last-child{text-align:right}
+.dt{color:var(--mut);font-size:.78rem;letter-spacing:.03em;margin:5px 0 12px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.c{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:10px 4px 9px}
+.c b{display:block;font:600 1.55rem/1.2 ui-serif,"New York",Georgia,serif;color:var(--gold)}
+.c small{display:block;color:var(--mut);font-size:.72rem;line-height:1.3;padding:0 2px}
+.c small:first-child{text-transform:uppercase;letter-spacing:.1em;font-size:.64rem;margin-bottom:2px}
+.pbr{display:flex;align-items:center;gap:8px;margin-top:9px}
+.pbl{flex:none;width:62px;font-size:.68rem;color:var(--mut);letter-spacing:.04em}
+.pb{flex:1;display:flex;gap:2px;height:20px;border-radius:7px;overflow:hidden}
+.pb i{display:flex;align-items:center;justify-content:center;font:600 .68rem/1 system-ui;font-style:normal;color:#0e1116;min-width:0}
+.pH{background:#7fb0ea}.pD{background:#7a8699}.pA{background:#e59a6b}
+.pbr.m .pb{height:12px;opacity:.7}.pbr.m .pb i{font-size:.6rem}
+.ana{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:.88rem;line-height:1.4}
+.ana b{display:block;margin-bottom:3px}
+.ana small{display:block;color:var(--mut);margin-top:6px;line-height:1.35}
+.ana.yes{background:linear-gradient(180deg,rgba(89,201,149,.16),rgba(89,201,149,.07));border:1px solid rgba(89,201,149,.5)}
+.ana.yes b{color:var(--ok);font-size:1.02rem}
+.ana.no{border:1px dashed var(--line);color:var(--mut)}
+.ana.no b{font-size:.68rem;letter-spacing:.14em;color:var(--mut)}
+.det{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:.82rem}
+.open .det{display:block}
+.r{display:grid;grid-template-columns:1.6fr repeat(3,.7fr) .9fr;gap:4px;padding:4px 0}
+.r.h{color:var(--mut)}
+.r span:not(:first-child){text-align:right}
+.tg{color:var(--mut);font-size:.78rem;line-height:1.4;margin:6px 0}
+.msg{color:var(--mut);margin-top:16px}
 .pos{color:var(--ok)}.neg{color:var(--ko)}
+.k{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.k div{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:12px}
+.k b{display:block;font:600 1.6rem/1.15 ui-serif,"New York",Georgia,serif}
+.k small{color:var(--mut);font-size:.75rem;line-height:1.3;display:block;margin-top:2px}
+button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--tx);color:var(--bg);font-size:.95rem;font-weight:600}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+.bd{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.74rem;background:var(--card2);border:1px solid var(--line);margin:4px 6px 0 0;color:var(--mut)}
+.bd.w{background:rgba(89,201,149,.15);border-color:rgba(89,201,149,.4);color:var(--ok)}
+.bd.l{background:rgba(229,118,107,.14);border-color:rgba(229,118,107,.4);color:var(--ko)}
 #log{white-space:pre-wrap;color:var(--mut);font-size:.84rem;margin-top:10px}
+label{display:block;font-size:.8rem;color:var(--mut);margin:14px 0 5px;letter-spacing:.03em}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
+.l{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.l:first-of-type{border-top:0}
+.d{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--mut)}
+.ok .d{background:var(--ok)}.ko .d{background:var(--ko)}.wa .d{background:var(--wa)}
+.l small{display:block;color:var(--mut)}
 </style>
 </head>
 <body>
 <main>
+<nav class="nav"><a href="index.html">Analyste</a><a href="suivi.html" class="on">Suivi</a><a href="test.html">Clés</a></nav>
 <h1>Suivi</h1>
-<p class="s"><a href="index.html">← Analyste</a></p>
 <div class="card" id="stats"></div>
 <button id="bc">Relever les cotes de clôture (1 crédit)</button>
 <button id="br" class="o">Mettre à jour les résultats</button>
