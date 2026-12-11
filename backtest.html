@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Foot Analyst">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Test du modèle</title>
+<style>
+:root{--bg:#0e1116;--card:#171d27;--card2:#1e2632;--line:#28313e;--tx:#eef0f3;--mut:#8b95a3;--gold:#f0b954;--ok:#59c995;--ko:#e5766b;--wa:#e0b254;--ac:#7fb0ea;--ln:#28313e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0e1116;color-scheme:dark}
+body{margin:0;color:var(--tx);background:radial-gradient(120% 55% at 50% -8%,#1c2535 0%,var(--bg) 62%) no-repeat,var(--bg);min-height:100vh;font:16px/1.4 system-ui,-apple-system,"SF Pro Text",sans-serif;font-variant-numeric:tabular-nums;padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+a{color:var(--ac)}
+h1{font:600 1.95rem/1.1 ui-serif,"New York",Georgia,serif;letter-spacing:-.01em;margin:4px 0 8px}
+.s{color:var(--mut);font-size:.86rem;line-height:1.4;margin:0 0 12px}
+.nav{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:2px 0 14px}
+.nav a{flex:1;text-align:center;padding:8px 0;border-radius:10px;color:var(--mut);text-decoration:none;font-size:.9rem;font-weight:500}
+.nav a.on{background:var(--card2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+#tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 8px}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;width:auto;margin:0;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:.9rem;font-weight:500}
+#tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:600}
+.bar{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+#ref{width:auto;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--tx);font-size:.86rem;font-weight:500}
+#ref:disabled{opacity:.5}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.card h2{font-size:1rem;margin:0 0 8px}
+.hd{display:flex;justify-content:space-between;gap:10px;font:600 1.08rem/1.25 ui-serif,"New York",Georgia,serif}
+.hd span:last-child{text-align:right}
+.dt{color:var(--mut);font-size:.78rem;letter-spacing:.03em;margin:5px 0 12px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.c{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:10px 4px 9px}
+.c b{display:block;font:600 1.55rem/1.2 ui-serif,"New York",Georgia,serif;color:var(--gold)}
+.c small{display:block;color:var(--mut);font-size:.72rem;line-height:1.3;padding:0 2px}
+.c small:first-child{text-transform:uppercase;letter-spacing:.1em;font-size:.64rem;margin-bottom:2px}
+.pbr{display:flex;align-items:center;gap:8px;margin-top:9px}
+.pbl{flex:none;width:62px;font-size:.68rem;color:var(--mut);letter-spacing:.04em}
+.pb{flex:1;display:flex;gap:2px;height:20px;border-radius:7px;overflow:hidden}
+.pb i{display:flex;align-items:center;justify-content:center;font:600 .68rem/1 system-ui;font-style:normal;color:#0e1116;min-width:0}
+.pH{background:#7fb0ea}.pD{background:#7a8699}.pA{background:#e59a6b}
+.pbr.m .pb{height:12px;opacity:.7}.pbr.m .pb i{font-size:.6rem}
+.ana{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:.88rem;line-height:1.4}
+.ana b{display:block;margin-bottom:3px}
+.ana small{display:block;color:var(--mut);margin-top:6px;line-height:1.35}
+.ana.yes{background:linear-gradient(180deg,rgba(89,201,149,.16),rgba(89,201,149,.07));border:1px solid rgba(89,201,149,.5)}
+.ana.yes b{color:var(--ok);font-size:1.02rem}
+.ana.no{border:1px dashed var(--line);color:var(--mut)}
+.ana.no b{font-size:.68rem;letter-spacing:.14em;color:var(--mut)}
+.det{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:.82rem}
+.open .det{display:block}
+.r{display:grid;grid-template-columns:1.6fr repeat(3,.7fr) .9fr;gap:4px;padding:4px 0}
+.r.h{color:var(--mut)}
+.r span:not(:first-child){text-align:right}
+.tg{color:var(--mut);font-size:.78rem;line-height:1.4;margin:6px 0}
+.msg{color:var(--mut);margin-top:16px}
+.pos{color:var(--ok)}.neg{color:var(--ko)}
+.k{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.k div{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:12px}
+.k b{display:block;font:600 1.6rem/1.15 ui-serif,"New York",Georgia,serif}
+.k small{color:var(--mut);font-size:.75rem;line-height:1.3;display:block;margin-top:2px}
+button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--tx);color:var(--bg);font-size:.95rem;font-weight:600}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+.bd{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.74rem;background:var(--card2);border:1px solid var(--line);margin:4px 6px 0 0;color:var(--mut)}
+.bd.w{background:rgba(89,201,149,.15);border-color:rgba(89,201,149,.4);color:var(--ok)}
+.bd.l{background:rgba(229,118,107,.14);border-color:rgba(229,118,107,.4);color:var(--ko)}
+#log{white-space:pre-wrap;color:var(--mut);font-size:.84rem;margin-top:10px}
+label{display:block;font-size:.8rem;color:var(--mut);margin:14px 0 5px;letter-spacing:.03em}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
+.l{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.l:first-of-type{border-top:0}
+.d{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--mut)}
+.ok .d{background:var(--ok)}.ko .d{background:var(--ko)}.wa .d{background:var(--wa)}
+.l small{display:block;color:var(--mut)}
+.nav a{display:flex;align-items:center;justify-content:center;gap:6px}
+svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ch{margin-top:12px}
+.ch h3{font:600 .95rem/1.2 ui-serif,"New York",Georgia,serif;margin:0 0 2px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ch h3 small{font:500 .78rem system-ui}
+.ch svg.g2{width:100%;height:auto;display:block;margin-top:8px;overflow:visible}
+.ch .ax{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+.ch text{fill:var(--mut);font:10px system-ui}
+.bd svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
+</style>
+</head>
+<body>
+<main>
+<nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a></nav>
+<h1>Test du modèle</h1>
+<p class="s">Le modèle rejoue cinq saisons de cinq grands championnats, match après match, en ne connaissant que le passé. On compare ensuite ses prévisions à celles de Pinnacle (cotes de clôture) et on simule les paris qu’il aurait proposés. Aucun crédit utilisé.</p>
+<button id="go">Lancer le test</button>
+<div class="s" id="log" style="margin-top:10px"></div>
+<div id="res"></div>
+<p class="s" style="margin-top:20px">Données : football-data.co.uk (via ton relais). Les cotes de clôture sont les meilleures cotes du marché : un vrai pari se prend plus tôt, à des cotes souvent moins bonnes. Un résultat favorable ici reste donc une borne haute.</p>
+</main>
+<script>
+var IC={target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'};
+function ico(n){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.innerHTML=IC[n];return s}
+[].forEach.call(document.querySelectorAll("[data-i]"),function(a){a.insertBefore(ico(a.getAttribute("data-i")),a.firstChild)});
+var RELAY="https://foot-relais.arcvalentin.workers.dev";
+var $=function(i){return document.getElementById(i)};
+function f(n,d){return n.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function sg(x,d){return (x>0?"+":"")+f(x,d)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+var SEAS=["2021","2122","2223","2324","2425","2526"];
+var CODES=[["F1","Ligue 1"],["E0","Premier League"],["SP1","Liga"],["I1","Serie A"],["D1","Bundesliga"]];
+var W_MODEL=0.3;
+/* ---------- modèle (Poisson, attaque/défense, avantage du terrain) ---------- */
+function fit(ms){
+  var id={},n=0,cnt=[],i;
+  ms.forEach(function(m){[m.h,m.a].forEach(function(t){if(!(t in id)){id[t]=n++;cnt.push(0)}});cnt[id[m.h]]++;cnt[id[m.a]]++});
+  var att=[],def=[];for(i=0;i<n;i++){att.push(1);def.push(1)}
+  var W=0,GH=0,GA=0;ms.forEach(function(m){W+=m.w;GH+=m.w*m.gh;GA+=m.w*m.ga});
+  var g=GA/W,ha=GH/GA,K=3;
+  for(var it=0;it<40;it++){
+    var gf=[],ex=[],gc=[],ed=[],ma=0;
+    for(i=0;i<n;i++){gf.push(0);ex.push(0);gc.push(0);ed.push(0)}
+    ms.forEach(function(m){
+      var h=id[m.h],a=id[m.a];
+      gf[h]+=m.w*m.gh;ex[h]+=m.w*g*def[a]*ha;
+      gf[a]+=m.w*m.ga;ex[a]+=m.w*g*def[h];
+    });
+    for(i=0;i<n;i++){att[i]=(gf[i]+K*g)/(ex[i]+K*g);ma+=att[i]}
+    ma/=n;for(i=0;i<n;i++)att[i]/=ma;
+    ms.forEach(function(m){
+      var h=id[m.h],a=id[m.a];
+      gc[a]+=m.w*m.gh;ed[a]+=m.w*g*att[h]*ha;
+      gc[h]+=m.w*m.ga;ed[h]+=m.w*g*att[a];
+    });
+    for(i=0;i<n;i++)def[i]=(gc[i]+K*g)/(ed[i]+K*g);
+  }
+  return {id:id,att:att,def:def,g:g,ha:ha,cnt:cnt};
+}
+function pois(l,k){var p=Math.exp(-l);for(var i=1;i<=k;i++)p*=l/i;return p}
+function predict(M,h,a){
+  var hi=M.id[h],ai=M.id[a];
+  if(hi===undefined||ai===undefined)return null;
+  var l=M.g*M.att[hi]*M.def[ai]*M.ha,u=M.g*M.att[ai]*M.def[hi],rho=-0.06;
+  var P={H:0,D:0,A:0},o25=0,bt=0,tot=0,x,y;
+  for(x=0;x<=9;x++)for(y=0;y<=9;y++){
+    var p=pois(l,x)*pois(u,y);
+    if(x===0&&y===0)p*=1-l*u*rho;else if(x===0&&y===1)p*=1+l*rho;else if(x===1&&y===0)p*=1+u*rho;else if(x===1&&y===1)p*=1-rho;
+    tot+=p;if(x>y)P.H+=p;else if(x===y)P.D+=p;else P.A+=p;
+    if(x+y>=3)o25+=p;if(x>0&&y>0)bt+=p;
+  }
+  return {H:P.H/tot,D:P.D/tot,A:P.A/tot,o25:o25/tot,bt:bt/tot,l:l,u:u,ah:M.att[hi],dh:M.def[hi],aa:M.att[ai],da:M.def[ai],n:Math.min(M.cnt[hi],M.cnt[ai])};
+}
+
+
+function parseCSV(t){
+  var L=t.replace(/\r/g,"").split("\n").filter(function(x){return x.trim()});
+  if(L.length<2)return [];
+  var H=L[0].replace(/^﻿/,"").split(","),ix={};H.forEach(function(h,i){ix[h]=i});
+  function num(r,k){var v=parseFloat(r[ix[k]]);return isNaN(v)||v<1.01?null:v}
+  function trio(r,keys){for(var i=0;i<keys.length;i++){var a=num(r,keys[i][0]),b=num(r,keys[i][1]),c=num(r,keys[i][2]);if(a&&b&&c)return {H:a,D:b,A:c}}return null}
+  var out=[];
+  for(var i=1;i<L.length;i++){
+    var r=L[i].split(","),d=(r[ix.Date]||"").split("/");
+    if(d.length!==3)continue;
+    var y=+d[2];if(y<100)y+=2000;
+    var t=Date.UTC(y,+d[1]-1,+d[0]),gh=parseInt(r[ix.FTHG]),ga=parseInt(r[ix.FTAG]);
+    if(isNaN(t)||isNaN(gh)||isNaN(ga))continue;
+    out.push({t:t,h:r[ix.HomeTeam],a:r[ix.AwayTeam],gh:gh,ga:ga,
+      pc:trio(r,[["PSCH","PSCD","PSCA"],["PSH","PSD","PSA"]]),
+      mx:trio(r,[["MaxCH","MaxCD","MaxCA"],["MaxH","MaxD","MaxA"]]),
+      av:trio(r,[["AvgCH","AvgCD","AvgCA"],["AvgH","AvgD","AvgA"]])});
+  }
+  return out;
+}
+function fair(o){var s=1/o.H+1/o.D+1/o.A;return {H:1/o.H/s,D:1/o.D/s,A:1/o.A/s}}
+function tick(){return new Promise(function(r){setTimeout(r,0)})}
+var KS=["H","D","A"];
+async function league(code,name,rows,acc){
+  rows.sort(function(a,b){return a.t-b.t});
+  var evalFrom=Date.UTC(2021,6,1),M=null,tfit=-1e18,DAY=864e5;
+  var R={n:0,ll:{pin:0,mod:0,bl:0},d:[],bets:[],name:name};
+  for(var i=0;i<rows.length;i++){
+    var m=rows[i];
+    if(m.t<evalFrom||!m.pc)continue;
+    if(m.t-tfit>=7*DAY){
+      var tr=[];
+      for(var j=0;j<i;j++){var q=rows[j];if(m.t-q.t<540*DAY)tr.push({h:q.h,a:q.a,gh:q.gh,ga:q.ga,w:Math.exp(-Math.LN2*(m.t-q.t)/DAY/180)})}
+      M=tr.length>150?fit(tr):null;tfit=m.t;
+      await tick();
+    }
+    if(!M)continue;
+    var pr=predict(M,m.h,m.a);
+    if(!pr||pr.n<8)continue;
+    var ref=fair(m.pc),res=m.gh>m.ga?"H":(m.gh===m.ga?"D":"A");
+    var pb={};KS.forEach(function(k){pb[k]=W_MODEL*pr[k]+(1-W_MODEL)*ref[k]});
+    var lp=-Math.log(ref[res]),lm=-Math.log(pr[res]),lb=-Math.log(pb[res]);
+    R.n++;R.ll.pin+=lp;R.ll.mod+=lm;R.ll.bl+=lb;R.d.push(lb-lp);
+    /* paris, mêmes règles que l’appli */
+    var tv=(Math.abs(pr.H-ref.H)+Math.abs(pr.D-ref.D)+Math.abs(pr.A-ref.A))/2,best=null,mx=m.mx||m.pc;
+    KS.forEach(function(k){
+      if(ref[k]<0.2)return;
+      var o=mx[k],vf=pb[k]*o-1;
+      if(!best||vf>best.vf)best={k:k,o:o,vf:vf};
+    });
+    var conf=Math.round(100*Math.min(1,pr.n/20)*(1-Math.min(1,tv/0.25)));
+    if(best&&tv<=0.10&&best.vf>=0.02&&best.o>=1.3&&best.o<=8&&conf>=40){
+      var w=res===best.k,k=best.k;
+      R.bets.push({w:w,ret:{pin:w?m.pc[k]-1:-1,avg:w?(m.av||m.pc)[k]-1:-1,max:w?best.o-1:-1},p:pb[k]});
+    }
+  }
+  acc.push(R);
+}
+function ms(a){var n=a.length,m=0,i;for(i=0;i<n;i++)m+=a[i];m/=n;var v=0;for(i=0;i<n;i++)v+=(a[i]-m)*(a[i]-m);return {m:m,se:n>1?Math.sqrt(v/(n-1)/n):0}}
+function show(acc){
+  var out=$("res");out.innerHTML="";
+  var all={n:0,pin:0,mod:0,bl:0,d:[],bets:[]};
+  acc.forEach(function(R){all.n+=R.n;all.pin+=R.ll.pin;all.mod+=R.ll.mod;all.bl+=R.ll.bl;all.d=all.d.concat(R.d);all.bets=all.bets.concat(R.bets)});
+  if(!all.n){out.appendChild(el("p","msg","Aucune donnée exploitable."));return}
+  var c=el("div","card");c.appendChild(el("h2","","Qualité des prévisions"));
+  c.appendChild(el("p","s",all.n+" matchs rejoués. Plus le chiffre est bas, meilleur est le modèle (perte logarithmique)."));
+  var g=el("div","k");
+  function box(v,l,cls){var d=el("div");d.appendChild(el("b",cls||"",v));d.appendChild(el("small","",l));g.appendChild(d)}
+  box(f(all.pin/all.n,4),"Pinnacle (clôture)");
+  box(f(all.mod/all.n,4),"Modèle seul");
+  box(f(all.bl/all.n,4),"Mélange 30 / 70 (celui de l’appli)");
+  var dd=ms(all.d),good=dd.m+2*dd.se<0,bad=dd.m-2*dd.se>0;
+  box(sg(dd.m*1000,1)+" ± "+f(2*dd.se*1000,1),"mélange moins Pinnacle (×1000, négatif = mieux)",good?"pos":(bad?"neg":""));
+  c.appendChild(g);
+  var verdict=good?"Le mélange prévoit significativement mieux que Pinnacle : le modèle apporte une information réelle.":
+    bad?"Le mélange prévoit moins bien que Pinnacle : le modèle dégrade la prévision du marché.":
+    "Écart non significatif : aucune preuve que le modèle apporte quelque chose au-delà de Pinnacle.";
+  c.appendChild(el("p","s",verdict)).style.marginTop="10px";
+  out.appendChild(c);
+  var b=all.bets,n=b.length,c2=el("div","card");c2.appendChild(el("h2","","Paris qu’il aurait proposés"));
+  if(!n){c2.appendChild(el("p","s","Aucun pari n’aurait été proposé."));out.appendChild(c2)}
+  else{
+    var wins=b.filter(function(x){return x.w}).length,est=b.reduce(function(a,x){return a+x.p},0)/n;
+    c2.appendChild(el("p","s",n+" paris sur "+all.n+" matchs, mise fixe de 1. Réussite "+f(wins/n*100,0)+" % (estimée par le modèle : "+f(est*100,0)+" %)."));
+    var g2=el("div","k");
+    [["pin","aux cotes Pinnacle"],["avg","aux cotes moyennes du marché"],["max","aux meilleures cotes (optimiste)"]].forEach(function(t){
+      var s=ms(b.map(function(x){return x.ret[t[0]]})),d=el("div");
+      d.appendChild(el("b",s.m>=0?"pos":"neg",sg(s.m*100,1)+" %"));
+      d.appendChild(el("small","","ROI "+t[1]+" (± "+f(2*s.se*100,1)+")"));g2.appendChild(d);
+    });
+    c2.appendChild(g2);
+    var sa=ms(b.map(function(x){return x.ret.avg}));
+    c2.appendChild(el("p","s",sa.m-2*sa.se>0?"Rentable de façon significative aux cotes moyennes.":sa.m+2*sa.se<0?"Perdant de façon significative aux cotes moyennes.":"Aux cotes moyennes, le résultat n’est pas distinguable de zéro : le hasard suffit à l’expliquer.")).style.marginTop="10px";
+    out.appendChild(c2);
+  }
+  var c3=el("div","card");c3.appendChild(el("h2","","Par championnat"));
+  acc.forEach(function(R){
+    var l=el("div","l"),x=el("div");
+    var s=R.bets.length?ms(R.bets.map(function(y){return y.ret.avg})):null,dl=R.d.length?ms(R.d):null;
+    x.appendChild(el("div","",R.name));
+    x.appendChild(el("small","",R.n+" matchs · mélange moins Pinnacle "+(dl?sg(dl.m*1000,1):"–")+" · "+R.bets.length+" paris"+(s?" · ROI moyen "+sg(s.m*100,1)+" %":"")));
+    l.appendChild(x);c3.appendChild(l);
+  });
+  out.appendChild(c3);
+}
+$("go").onclick=async function(){
+  var btn=this;btn.disabled=true;$("res").innerHTML="";
+  var acc=[];
+  try{
+    for(var i=0;i<CODES.length;i++){
+      var rows=[];
+      for(var j=0;j<SEAS.length;j++){
+        $("log").textContent=CODES[i][1]+" : téléchargement "+SEAS[j]+"…";
+        var r=await fetch(RELAY+"/hist/"+SEAS[j]+"/"+CODES[i][0]);
+        if(!r.ok)continue;
+        rows=rows.concat(parseCSV(await r.text()));
+      }
+      if(!rows.length)throw new Error("aucune donnée reçue pour "+CODES[i][1]+" (relais à jour ?)");
+      $("log").textContent=CODES[i][1]+" : "+rows.length+" matchs, calcul en cours…";
+      await tick();
+      await league(CODES[i][0],CODES[i][1],rows,acc);
+      show(acc);
+    }
+    $("log").textContent="Terminé.";
+  }catch(e){$("log").textContent="Erreur : "+e.message}
+  btn.disabled=false;
+};
+</script>
+</body>
+</html>
