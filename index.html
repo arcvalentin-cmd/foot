@@ -94,14 +94,14 @@ async function testFD(k){
   var c=card("football-data.org");
   if(!k){line(c,"wa","Aucune clé saisie");return}
   var h={"X-Auth-Token":k};
-  var a=await get("https://api.football-data.org/v4/competitions",h);
+  var a=await get("https://foot-relais.arcvalentin.workers.dev/v4/competitions",h);
   if(!a.json||!a.json.competitions){line(c,"ko","Pas de réponse utilisable",a.err||(a.json&&a.json.message)||("Code "+a.status));return}
   var codes=a.json.competitions.map(function(x){return x.code});
   line(c,"ok",codes.length+" compétitions accessibles",codes.join(", "));
   [["FL1","Ligue 1"],["CL","Ligue des champions"],["EL","Europa League"]].forEach(function(p){
     line(c,codes.indexOf(p[0])>-1?"ok":"ko",p[1],codes.indexOf(p[0])>-1?"Incluse":"Non incluse avec cette clé");
   });
-  var m=await get("https://api.football-data.org/v4/competitions/FL1/matches?status=SCHEDULED,TIMED",h);
+  var m=await get("https://foot-relais.arcvalentin.workers.dev/v4/competitions/FL1/matches?status=SCHEDULED,TIMED",h);
   if(m.json&&m.json.matches)line(c,m.json.matches.length?"ok":"wa","Ligue 1, matchs à venir",m.json.matches.length+" match(s)"+(m.json.matches[0]?", prochain : "+m.json.matches[0].utcDate.slice(0,10):""));
   else line(c,"ko","Ligue 1, matchs à venir",(m.json&&m.json.message)||m.err||("Code "+m.status));
 }
@@ -109,11 +109,13 @@ async function testFD(k){
 async function testOD(k){
   var c=card("The Odds API");
   if(!k){line(c,"wa","Aucune clé saisie");return}
-  var a=await get("https://api.the-odds-api.com/v4/sports/?apiKey="+encodeURIComponent(k));
+  var a=await get("https://api.the-odds-api.com/v4/sports/?all=true&apiKey="+encodeURIComponent(k));
   if(!a.ok||!Array.isArray(a.json)){line(c,"ko","Clé refusée ou requête bloquée",(a.json&&a.json.message)||a.err||("Code "+a.status));return}
-  var keys=a.json.map(function(x){return x.key});
+  var map={};a.json.forEach(function(x){map[x.key]=x});
   [["soccer_france_ligue_one","Ligue 1"],["soccer_uefa_champs_league","Ligue des champions"],["soccer_uefa_europa_league","Europa League"]].forEach(function(p){
-    line(c,keys.indexOf(p[0])>-1?"ok":"ko",p[1],keys.indexOf(p[0])>-1?"Marché disponible":"Non listé");
+    var x=map[p[0]];
+    if(!x)line(c,"ko",p[1],"Non listé");
+    else line(c,x.active?"ok":"wa",p[1],x.active?"Marché disponible":"Listé mais inactif en ce moment");
   });
   var o=await get("https://api.the-odds-api.com/v4/sports/soccer_france_ligue_one/odds/?regions=eu&markets=h2h&apiKey="+encodeURIComponent(k));
   if(Array.isArray(o.json)){
