@@ -110,6 +110,9 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 .bet .fm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .bet .fm label{margin:0 0 3px;font-size:.72rem}
 .bet input{padding:9px;font-size:16px}
+.lv{display:inline-flex;align-items:center;gap:5px;color:var(--ko);font-weight:600}
+.lv::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ko);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -168,7 +171,9 @@ function emb(url){
 function pas(name){var p=el("span","pas",name.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase());p.style.background="hsl("+hue(name)+",50%,38%)";return p}
 
 /* ---------- affichage ---------- */
-var MY={};
+var MY={},LIVE={};
+function liveText(l){return (l.st==="PAUSED"?"Mi-temps":"En cours")+(l.h!=null&&l.a!=null?" · "+l.h+"-"+l.a:"")+(l.min?" · "+l.min+"’":"")}
+
 function ageTag(u){
   var m=Math.max(0,Math.round((Date.now()-Date.parse(u))/60000)),t=m<60?"il y a "+m+" min":(m<1440?"il y a "+Math.round(m/60)+" h":"il y a "+Math.round(m/1440)+" j");
   return el("span","ag "+(m<30?"g":(m<120?"o":"r")),t);
@@ -243,6 +248,7 @@ function card(x,tag){
   dt.appendChild(el("span","",(tag?x.lg+" · ":"")+new Date(e.commence_time).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})));
   dt.appendChild(ico("clock"));dt.appendChild(el("span","",until(e.commence_time)));
   dt.appendChild(el("span","","· "+a.play.length+" bookmaker"+(a.play.length>1?"s":"")+" FR"));
+  var lv=!d.no&&LIVE[e.id+"|"+d.best.k];if(lv)dt.appendChild(el("span","lv",liveText(lv)));
   c.appendChild(dt);
   var g=el("div","g");
   ["H","D","A"].forEach(function(k){
@@ -388,7 +394,7 @@ function showSnap(S,code,errs){
     if(rem==null&&L.rem)rem=L.rem;
     L.events.forEach(function(x){all.push({e:x.e,a:x.a,pr:x.pr,d:x.d,lg:L.name,hc:x.hc||null,ac:x.ac||null,em:L.emblem||null})});
   });
-  MY=S.mybets||{};
+  MY=S.mybets||{};LIVE=S.live||{};
   CTX={code:code,all:all,rem:rem,nj:S.journalCount,errs:errs||[]};
   paint();age({t:oldest,rem:rem},S.journalCount);
 }

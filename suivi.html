@@ -90,6 +90,9 @@ svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .ch .ax{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
 .ch text{fill:var(--mut);font:10px system-ui}
 .bd svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
+.lv{display:inline-flex;align-items:center;gap:5px;color:var(--ko);font-weight:600}
+.lv::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ko);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -124,7 +127,9 @@ function sg(x,d){return (x>0?"+":"")+f(x,d)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function log(t){$("log").textContent=t}
 var J=[],S={};
-var VER="strict",MYB={};
+var VER="strict",MYB={},LIVE={};
+function liveText(l){return (l.st==="PAUSED"?"Mi-temps":"En cours")+(l.h!=null&&l.a!=null?" · "+l.h+"-"+l.a:"")+(l.min?" · "+l.min+"’":"")}
+
 function verOf(j){return j.modele==="v2.0-strict"?"strict":"ancien"}
 function JV(){return VER==="all"?J:J.filter(function(j){return verOf(j)===VER})}
 function showVer(){
@@ -263,6 +268,7 @@ function showList(){
     c.appendChild(p);
     var b=el("div","dt");
     if(s.res){var w=s.res.k===KEY[j.pari],bw=el("span","bd "+(w?"w":"l"));bw.appendChild(ico(w?"check":"cross"));bw.appendChild(document.createTextNode((w?"Gagné":"Perdu")+" "+s.res.score));b.appendChild(bw)}
+    else if(LIVE[j.id]){b.appendChild(el("span","bd lv",liveText(LIVE[j.id])))}
     else{var bp=el("span","bd");bp.appendChild(ico("clock"));bp.appendChild(document.createTextNode(Date.parse(j.coup)>Date.now()?"À venir":"Résultat à récupérer"));b.appendChild(bp)}
     if(s.close){var v=j.cote*s.close.p[KEY[j.pari]]-1;b.appendChild(el("span","bd "+(v>=0?"w":"l"),"clôture "+sg(v*100,1)+" %"))}
     if(MYB[j.id]){var mb=el("span","bd");mb.appendChild(document.createTextNode("Parié "+f(MYB[j.id].stake,2)+" € à "+f(MYB[j.id].odds,2)));b.appendChild(mb)}
@@ -284,6 +290,7 @@ async function sync(){
     var miss=loc.filter(function(j){return !ids[j.id]});
     if(miss.length){await api("/api/import","POST",{journal:miss,suivi:ls});d=await api("/api/journal")}
     J=d.journal;S=d.suivi;
+    LIVE=d.live||{};
     try{MYB=await api("/api/mybets")}catch(e){MYB={}}
     $("mode").textContent="Le relais relève les clôtures et les résultats sans que tu ouvres l’appli. Le journal est en écriture seule : une proposition enregistrée n’est jamais modifiée.";
   }catch(e){J=[];S={};$("mode").textContent="Relais indisponible ("+e.message+")."}
@@ -302,6 +309,7 @@ $("bc").onclick=async function(){this.disabled=true;await runTask("close","Clôt
 $("br").onclick=async function(){this.disabled=true;await runTask("results","Résultats");this.disabled=false};
 $("bx").onclick=copy;
 sync();
+setInterval(function(){if(!document.hidden&&Object.keys(LIVE).length)sync()},120000);
 </script>
 </body>
 </html>
