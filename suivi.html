@@ -72,7 +72,7 @@ button.o{background:transparent;color:var(--tx);border:1px solid var(--line)}
 button:disabled{opacity:.5}
 .bd{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.74rem;background:var(--card2);border:1px solid var(--line);margin:4px 6px 0 0;color:var(--mut)}
 .bd.w{background:rgba(89,201,149,.15);border-color:rgba(89,201,149,.4);color:var(--ok)}
-.bd.l{background:rgba(229,118,107,.14);border-color:rgba(229,118,107,.4);color:var(--ko)}
+.bd.lo{background:rgba(229,118,107,.14);border-color:rgba(229,118,107,.4);color:var(--ko)}
 #log{white-space:pre-wrap;color:var(--mut);font-size:.84rem;margin-top:10px}
 label{display:block;font-size:.8rem;color:var(--mut);margin:14px 0 5px;letter-spacing:.03em}
 input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
@@ -93,6 +93,11 @@ svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .lv{display:inline-flex;align-items:center;gap:5px;color:var(--ko);font-weight:600}
 .lv::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ko);animation:pl 1.4s infinite}
 @keyframes pl{50%{opacity:.25}}
+.seg{display:flex;gap:4px;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.seg button{flex:1;width:auto;margin:0;padding:8px 4px;border-radius:9px;background:transparent;color:var(--mut);font-size:.84rem;font-weight:500}
+.seg button.on{background:var(--card2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+.nav a{font-size:.82rem;padding:9px 0;gap:4px}
+.nav svg.i{width:15px;height:15px}
 </style>
 </head>
 <body>
@@ -267,10 +272,10 @@ function showList(){
     var p=el("div","dt",j.pari+" à "+f(j.cote,2)+" ("+j.bookmaker+") · estimé "+f(j.p_finale*100,0)+" % · value "+sg(j.value*100,1)+" %"+(j.modele?" · "+j.modele:" · v1"));
     c.appendChild(p);
     var b=el("div","dt");
-    if(s.res){var w=s.res.k===KEY[j.pari],bw=el("span","bd "+(w?"w":"l"));bw.appendChild(ico(w?"check":"cross"));bw.appendChild(document.createTextNode((w?"Gagné":"Perdu")+" "+s.res.score));b.appendChild(bw)}
+    if(s.res){var w=s.res.k===KEY[j.pari],bw=el("span","bd "+(w?"w":"lo"));bw.appendChild(ico(w?"check":"cross"));bw.appendChild(document.createTextNode((w?"Gagné":"Perdu")+" "+s.res.score));b.appendChild(bw)}
     else if(LIVE[j.id]){b.appendChild(el("span","bd lv",liveText(LIVE[j.id])))}
     else{var bp=el("span","bd");bp.appendChild(ico("clock"));bp.appendChild(document.createTextNode(Date.parse(j.coup)>Date.now()?"À venir":"Résultat à récupérer"));b.appendChild(bp)}
-    if(s.close){var v=j.cote*s.close.p[KEY[j.pari]]-1;b.appendChild(el("span","bd "+(v>=0?"w":"l"),"clôture "+sg(v*100,1)+" %"))}
+    if(s.close){var v=j.cote*s.close.p[KEY[j.pari]]-1;b.appendChild(el("span","bd "+(v>=0?"w":"lo"),"clôture "+sg(v*100,1)+" %"))}
     if(MYB[j.id]){var mb=el("span","bd");mb.appendChild(document.createTextNode("Parié "+f(MYB[j.id].stake,2)+" € à "+f(MYB[j.id].odds,2)));b.appendChild(mb)}
     c.appendChild(b);L.appendChild(c);
   });
