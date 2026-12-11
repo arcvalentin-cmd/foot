@@ -108,7 +108,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 <main>
 <nav class="nav" id="nav"><a href="index.html" class="on" data-i="target">Analyste</a><a href="suivi.html" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a></nav>
 <h1>Analyste</h1>
-<p class="s">Modèle comparé à Pinnacle (référence du marché) puis aux cotes françaises. Pari proposé seulement si la value est nette, sinon NO BET.</p>
+<p class="s">Mode strict : une cote française est proposée seulement si elle dépasse la cote juste de Pinnacle (marge retirée) d’au moins 2 %, sinon NO BET.</p>
 <div id="tabs"></div>
 <div class="bar"><button id="ref">Tout actualiser</button><span class="s" id="age" style="margin:0"></span></div>
 <div id="out"></div>
@@ -212,30 +212,27 @@ function predict(M,h,a){
 /* ---------- décision ---------- */
 var LAB={H:"Domicile",D:"Nul",A:"Extérieur"};
 function decide(a,pr){
-  if(!pr)return {no:"Modèle indisponible pour ce match (équipe non reconnue ou sans données)."};
+  if(a.refName!=="Pinnacle")return {no:"Pas de cote Pinnacle de référence pour ce match."};
   var ref=a.cons,best=null;
-  var tv=(Math.abs(pr.H-ref.H)+Math.abs(pr.D-ref.D)+Math.abs(pr.A-ref.A))/2;
+  var tv=pr?(Math.abs(pr.H-ref.H)+Math.abs(pr.D-ref.D)+Math.abs(pr.A-ref.A))/2:null;
   ["H","D","A"].forEach(function(k){
     if(ref[k]<0.2)return;
-    var o=a.best[k].price,pf=W_MODEL*pr[k]+(1-W_MODEL)*ref[k];
-    var r={k:k,o:o,pm:pr[k],pf:pf,imp:1/o,vm:pr[k]*o-1,vf:pf*o-1,bk:a.best[k].name,upd:a.best[k].upd};
+    var o=a.best[k].price;
+    var r={k:k,o:o,pm:pr?pr[k]:null,pf:ref[k],imp:1/o,vm:pr?pr[k]*o-1:null,vf:ref[k]*o-1,bk:a.best[k].name,upd:a.best[k].upd};
     if(!best||r.vf>best.vf)best=r;
   });
   if(!best)return {no:"Aucune issue n’a plus de 20 % de probabilité selon le marché."};
-  var conf=Math.round(100*Math.min(1,pr.n/20)*(1-Math.min(1,tv/0.25))*Math.min(1,a.play.length/3));
+  var conf=Math.round(100*Math.min(1,a.play.length/3)*Math.min(1,Math.max(0,best.vf)/0.05));
   var res={best:best,tv:tv,conf:conf};
-  if(pr.n<8)res.no="Échantillon trop petit ("+pr.n+" matchs pour l’équipe la moins jouée).";
-  else if(tv>0.10)res.no="Le modèle s’écarte trop du marché ("+pct(tv)+" d’écart) : il ignore sans doute une information (blessures, compositions).";
-  else if(best.vf<0.02)res.no="Aucune issue n’offre assez de value (la meilleure : "+LAB[best.k]+", "+(best.vf>0?"+":"")+f(best.vf*100,1)+" %).";
+  if(best.vf<0.02)res.no="Aucune cote française ne dépasse assez la cote juste de Pinnacle (la meilleure : "+LAB[best.k]+", "+(best.vf>0?"+":"")+f(best.vf*100,1)+" %).";
   else if(best.o<1.3||best.o>8)res.no="Cote hors de la zone analysée (1,30 à 8).";
-  else if(conf<40)res.no="Indice de confiance trop faible ("+conf+"/100).";
   return res;
 }
 function journal(e,lg,d){
   var j=[];try{j=JSON.parse(st("journal")||"[]")}catch(x){}
   var id=e.id+"|"+d.best.k;
   if(j.some(function(r){return r.id===id}))return j.length;
-  j.push({id:id,t:Date.now(),ligue:lg,match:e.home_team+" - "+e.away_team,coup:e.commence_time,pari:LAB[d.best.k],cote:d.best.o,bookmaker:d.best.bk,cote_maj:d.best.upd,p_modele:d.best.pm,p_finale:d.best.pf,p_implicite:d.best.imp,value:d.best.vf,confiance:d.conf,modele:"v1.1"});
+  j.push({id:id,t:Date.now(),ligue:lg,match:e.home_team+" - "+e.away_team,coup:e.commence_time,pari:LAB[d.best.k],cote:d.best.o,bookmaker:d.best.bk,cote_maj:d.best.upd,p_modele:d.best.pm,p_finale:d.best.pf,p_implicite:d.best.imp,value:d.best.vf,confiance:d.conf,modele:"v2.0-strict"});
   st("journal",JSON.stringify(j));return j.length;
 }
 
@@ -325,7 +322,8 @@ function shortUntil(t){return until(t).replace("dans ","")}
 function cat(s){
   if(/^Échantillon/.test(s))return "données insuffisantes";
   if(/^Le modèle s/.test(s))return "modèle trop éloigné du marché";
-  if(/^Aucune issue n’offre/.test(s))return "value insuffisante";
+  if(/^Aucune issue n’offre/.test(s)||/^Aucune cote française/.test(s))return "cotes FR sous la cote juste";
+  if(/^Pas de cote Pinnacle/.test(s))return "pas de référence Pinnacle";
   if(/^Modèle indisponible/.test(s))return "équipe non reconnue";
   return "autre raison";
 }
@@ -358,14 +356,14 @@ function card(x,tag){
     var B=d.best,yb=el("b","");
     yb.appendChild(ico("check"));yb.appendChild(document.createTextNode("PARI PROPOSÉ : "+LAB[B.k]+" à "+f(B.o,2)+" ("+B.bk+")"));
     an.appendChild(yb);
-    an.appendChild(el("span","","Probabilité estimée "+pct(B.pf)+" contre "+pct(B.imp)+" pour la cote. Value "+(B.vf>0?"+":"")+f(B.vf*100,1)+" %."));
-    an.appendChild(el("small","","Modèle "+pct(B.pm)+" · "+a.refName+" "+pct(a.cons[B.k])+" · indice de confiance "+d.conf+"/100 (ce n’est pas une probabilité). Cote relevée à "+hhmm(B.upd)+" : vérifie-la avant de parier."));
+    an.appendChild(el("span","","Probabilité du marché (Pinnacle, marge retirée) "+pct(B.pf)+" contre "+pct(B.imp)+" pour la cote française. Value "+(B.vf>0?"+":"")+f(B.vf*100,1)+" %."));
+    an.appendChild(el("small","",(B.pm!=null?"Modèle (information secondaire) "+pct(B.pm)+" · ":"")+"indice de confiance "+d.conf+"/100 (ce n’est pas une probabilité). Cote relevée à "+hhmm(B.upd)+" : vérifie-la avant de parier."));
   }
   c.appendChild(an);
   var det=el("div","det");
   if(pr){
     det.appendChild(el("div","tg","Arguments : "+e.home_team+" attaque ×"+f(pr.ah,2)+", défense ×"+f(pr.dh,2)+" ; "+e.away_team+" attaque ×"+f(pr.aa,2)+", défense ×"+f(pr.da,2)+" (1 = moyenne de la ligue ; une défense sous 1 est solide). Buts attendus "+f(pr.l,1)+" - "+f(pr.u,1)+", plus de 2,5 buts "+pct(pr.o25)+", les deux marquent "+pct(pr.bt)+"."));
-    det.appendChild(el("div","tg","Risques : blessures, suspensions et compositions ne sont pas pris en compte ; modèle fondé sur "+pr.n+" matchs ou plus par équipe ; probabilité finale = "+pct(W_MODEL)+" modèle + "+pct(1-W_MODEL)+" "+a.refName+"."));
+    det.appendChild(el("div","tg","Mode strict : le pari repose uniquement sur l’écart entre la cote française et la cote juste de Pinnacle (marge retirée). Le modèle ne sert plus à décider : son test sur 7 700 matchs passés montrait qu’il ne bat pas le marché. Risques : la cote française peut avoir changé depuis le relevé ; Pinnacle peut ignorer une info très récente (blessure, composition)."));
   }
   var h=el("div","r h");["Bookmaker","1","N","2","Maj."].forEach(function(t){h.appendChild(el("span","",t))});det.appendChild(h);
   a.books.forEach(function(b){
