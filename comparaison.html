@@ -71,6 +71,22 @@ h3{font-size:.9rem;margin:14px 0 2px}
   <p class="note">Minutes. Ces seuils sont des points de départ ; la mesure réelle des âges (percentiles) est affichée pour les calibrer. Changer la méthode de production n’est pas recommandé sans validation statistique.</p>
   <div id="cfg"></div>
 </div>
+<div class="card">
+  <span class="tag">Diagnostic</span>
+  <h2>D. Horodatages reçus de l’API</h2>
+  <p class="note">Après une analyse, montre les dates réellement envoyées par The Odds API pour le premier match. Si « absent » apparaît partout, la fraîcheur sera « inconnue » et les propositions refusées.</p>
+  <button id="goD" class="o">Voir l’échantillon brut</button>
+  <div id="resD" class="note" style="white-space:pre-wrap;word-break:break-word"></div>
+</div>
+<script>
+document.getElementById("goD").onclick=async function(){
+  var o=document.getElementById("resD");o.textContent="Chargement…";
+  try{var d=await api("/api/rawsample");
+    if(d.vide){o.textContent=d.vide+" : lance d’abord une analyse (« Tout actualiser » dans Analyste).";return}
+    var t="Collecte : "+d.collecte+"\nMatch : "+d.evenement.id+"\n";
+    d.evenement.bookmakers.forEach(function(b){t+="\n"+b.key+"\n  mise à jour bookmaker : "+b.last_update_bookmaker+"\n"+b.marches.map(function(m){return "  marché "+m.key+" : "+m.last_update_marche}).join("\n")+"\n"});
+    o.textContent=t}catch(e){o.textContent="Erreur : "+e.message}};
+</script>
 <p class="s" style="margin-top:18px">Rappel : jouer comporte des risques. Joueurs Info Service : 09 74 75 13 13 (appel non surtaxé).</p>
 </main>
 <script>
