@@ -94,11 +94,13 @@ svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 </head>
 <body>
 <main>
-<nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" class="on" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a></nav>
+<nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" class="on" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a><a href="aide.html" data-i="help">Aide</a></nav>
 <h1>Suivi</h1>
 <div class="seg" id="ver" style="margin-bottom:10px"></div>
 <div class="card" id="stats"></div>
+<div id="mine"></div>
 <div id="charts"></div>
+<div id="detail"></div>
 <button id="bc">Relever les cotes de clôture (1 crédit)</button>
 <button id="br" class="o">Mettre à jour les résultats</button>
 <button id="bx" class="o">Copier le journal</button>
@@ -108,7 +110,7 @@ svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 <p class="s" style="margin-top:20px">La cote de clôture se relève en ouvrant cet écran juste avant le coup d’envoi : après le début du match, Pinnacle retire ses cotes d’avant-match. Les résultats viennent de football-data.org.</p>
 </main>
 <script>
-var IC={target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',cross:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+var IC={help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',cross:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
 function ico(n){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.innerHTML=IC[n];return s}
 [].forEach.call(document.querySelectorAll("[data-i]"),function(a){a.insertBefore(ico(a.getAttribute("data-i")),a.firstChild)});
 
@@ -122,7 +124,7 @@ function sg(x,d){return (x>0?"+":"")+f(x,d)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function log(t){$("log").textContent=t}
 var J=[],S={};
-var VER="strict";
+var VER="strict",MYB={};
 function verOf(j){return j.modele==="v2.0-strict"?"strict":"ancien"}
 function JV(){return VER==="all"?J:J.filter(function(j){return verOf(j)===VER})}
 function showVer(){
@@ -131,7 +133,7 @@ function showVer(){
     var b=el("button",VER===o[0]?"on":"",o[1]);b.onclick=function(){VER=o[0];showAll()};w.appendChild(b);
   });
 }
-function showAll(){showVer();showStats();showCharts();showList()}
+function showAll(){showVer();showStats();showMine();showCharts();showDetail();showList()}
 
 /* statistiques */
 function stats(J,S){
@@ -155,6 +157,51 @@ function showStats(){
   box(String(r.n-r.settled),"en attente");
   c.appendChild(g);
   c.appendChild(el("p","s","Sous 200 propositions suivies, ces chiffres ne prouvent rien : le hasard pèse plus que le modèle. Un écart positif avec la clôture est le meilleur signe précoce.")).style.marginTop="10px";
+}
+function showMine(){
+  var C=$("mine");C.innerHTML="";
+  var ids=Object.keys(MYB).filter(function(id){return J.some(function(j){return j.id===id})});
+  if(!ids.length)return;
+  var stake=0,profit=0,settled=0,pend=0,pendStake=0,wins=0;
+  ids.forEach(function(id){
+    var b=MYB[id],j=J.filter(function(x){return x.id===id})[0],s=S[id]||{};
+    if(s.res){settled++;stake+=b.stake;var w=s.res.k===KEY[j.pari];if(w){wins++;profit+=b.stake*(b.odds-1)}else profit-=b.stake}
+    else{pend++;pendStake+=b.stake}
+  });
+  var c=el("div","card"),h=el("div","hd");h.appendChild(el("span","","Mes paris réels"));c.appendChild(h);
+  var g=el("div","k");g.style.marginTop="10px";
+  function box(v,l,cls){var d=el("div");d.appendChild(el("b",cls||"",v));d.appendChild(el("small","",l));g.appendChild(d)}
+  box(String(ids.length),"paris enregistrés");
+  box(settled?sg(profit,2)+" €":"–","gain réel ("+settled+" terminé"+(settled>1?"s":"")+")",settled?(profit>=0?"pos":"neg"):"");
+  box(settled&&stake?sg(profit/stake*100,1)+" %":"–","rendement sur les mises",settled&&stake?(profit>=0?"pos":"neg"):"");
+  box(String(pend),"en cours ("+f(pendStake,2)+" € misés)");
+  c.appendChild(g);
+  c.appendChild(el("p","s","Ce sont les paris que tu as indiqués avec « J’ai parié » dans l’analyste, avec ta mise et la cote que tu as vraiment obtenue.")).style.marginTop="10px";
+  C.appendChild(c);
+}
+function groupBy(arr,keyf){var G={};arr.forEach(function(j){var k=keyf(j);(G[k]=G[k]||[]).push(j)});return G}
+function rowStats(js){
+  var r=stats(js,S);return {n:js.length,settled:r.settled,roi:r.settled?r.profit/r.settled*100:null,clv:r.clvN?r.clv/r.clvN*100:null,clvN:r.clvN};
+}
+function showDetail(){
+  var C=$("detail");C.innerHTML="";var js=JV();
+  if(js.length<2)return;
+  var c=el("div","card"),h=el("div","hd");h.appendChild(el("span","","Détail"));c.appendChild(h);
+  c.appendChild(el("p","s","Pour chaque groupe : nombre de paris, ROI (mise fixe de 1) sur les paris terminés, et écart moyen avec la clôture. Avec peu de paris, ces chiffres bougent beaucoup et ne prouvent rien.")).style.margin="6px 0";
+  function section(title,G,order){
+    c.appendChild(el("div","tg",title)).style.cssText="font-weight:600;color:var(--tx);margin-top:12px";
+    (order||Object.keys(G).sort()).forEach(function(k){
+      if(!G[k])return;
+      var r=rowStats(G[k]),l=el("div","l"),x=el("div");
+      x.appendChild(el("div","",k));
+      x.appendChild(el("small","",r.n+" pari"+(r.n>1?"s":"")+" · ROI "+(r.roi==null?"–":sg(r.roi,1)+" % ("+r.settled+")")+" · écart clôture "+(r.clv==null?"–":sg(r.clv,1)+" % ("+r.clvN+")")));
+      l.appendChild(x);c.appendChild(l);
+    });
+  }
+  section("Par championnat",groupBy(js,function(j){return j.ligue}));
+  section("Par bookmaker",groupBy(js,function(j){return j.bookmaker}));
+  section("Par tranche de cote",groupBy(js,function(j){return j.cote<2?"Moins de 2":(j.cote<3?"2 à 3":(j.cote<5?"3 à 5":"5 et plus"))}),["Moins de 2","2 à 3","3 à 5","5 et plus"]);
+  C.appendChild(c);
 }
 function svgEl(t,a){var e=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)e.setAttribute(k,a[k]);return e}
 function chartCard(title,val,cls,sub){
@@ -218,6 +265,7 @@ function showList(){
     if(s.res){var w=s.res.k===KEY[j.pari],bw=el("span","bd "+(w?"w":"l"));bw.appendChild(ico(w?"check":"cross"));bw.appendChild(document.createTextNode((w?"Gagné":"Perdu")+" "+s.res.score));b.appendChild(bw)}
     else{var bp=el("span","bd");bp.appendChild(ico("clock"));bp.appendChild(document.createTextNode(Date.parse(j.coup)>Date.now()?"À venir":"Résultat à récupérer"));b.appendChild(bp)}
     if(s.close){var v=j.cote*s.close.p[KEY[j.pari]]-1;b.appendChild(el("span","bd "+(v>=0?"w":"l"),"clôture "+sg(v*100,1)+" %"))}
+    if(MYB[j.id]){var mb=el("span","bd");mb.appendChild(document.createTextNode("Parié "+f(MYB[j.id].stake,2)+" € à "+f(MYB[j.id].odds,2)));b.appendChild(mb)}
     c.appendChild(b);L.appendChild(c);
   });
 }
@@ -236,6 +284,7 @@ async function sync(){
     var miss=loc.filter(function(j){return !ids[j.id]});
     if(miss.length){await api("/api/import","POST",{journal:miss,suivi:ls});d=await api("/api/journal")}
     J=d.journal;S=d.suivi;
+    try{MYB=await api("/api/mybets")}catch(e){MYB={}}
     $("mode").textContent="Le relais relève les clôtures et les résultats sans que tu ouvres l’appli. Le journal est en écriture seule : une proposition enregistrée n’est jamais modifiée.";
   }catch(e){J=[];S={};$("mode").textContent="Relais indisponible ("+e.message+")."}
   showAll();

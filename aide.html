@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Foot Analyst">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Aide</title>
+<style>
+:root{--bg:#0e1116;--card:#171d27;--card2:#1e2632;--line:#28313e;--tx:#eef0f3;--mut:#8b95a3;--gold:#f0b954;--ok:#59c995;--ko:#e5766b;--wa:#e0b254;--ac:#7fb0ea;--ln:#28313e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0e1116;color-scheme:dark}
+body{margin:0;color:var(--tx);background:radial-gradient(120% 55% at 50% -8%,#1c2535 0%,var(--bg) 62%) no-repeat,var(--bg);min-height:100vh;font:16px/1.4 system-ui,-apple-system,"SF Pro Text",sans-serif;font-variant-numeric:tabular-nums;padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+a{color:var(--ac)}
+h1{font:600 1.95rem/1.1 ui-serif,"New York",Georgia,serif;letter-spacing:-.01em;margin:4px 0 8px}
+.s{color:var(--mut);font-size:.86rem;line-height:1.4;margin:0 0 12px}
+.nav{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:2px 0 14px}
+.nav a{flex:1;text-align:center;padding:8px 0;border-radius:10px;color:var(--mut);text-decoration:none;font-size:.9rem;font-weight:500}
+.nav a.on{background:var(--card2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+#tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 8px}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;width:auto;margin:0;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:.9rem;font-weight:500}
+#tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:600}
+.bar{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+#ref{width:auto;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--tx);font-size:.86rem;font-weight:500}
+#ref:disabled{opacity:.5}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.card h2{font-size:1rem;margin:0 0 8px}
+.hd{display:flex;justify-content:space-between;gap:10px;font:600 1.08rem/1.25 ui-serif,"New York",Georgia,serif}
+.hd span:last-child{text-align:right}
+.dt{color:var(--mut);font-size:.78rem;letter-spacing:.03em;margin:5px 0 12px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.c{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:10px 4px 9px}
+.c b{display:block;font:600 1.55rem/1.2 ui-serif,"New York",Georgia,serif;color:var(--gold)}
+.c small{display:block;color:var(--mut);font-size:.72rem;line-height:1.3;padding:0 2px}
+.c small:first-child{text-transform:uppercase;letter-spacing:.1em;font-size:.64rem;margin-bottom:2px}
+.pbr{display:flex;align-items:center;gap:8px;margin-top:9px}
+.pbl{flex:none;width:62px;font-size:.68rem;color:var(--mut);letter-spacing:.04em}
+.pb{flex:1;display:flex;gap:2px;height:20px;border-radius:7px;overflow:hidden}
+.pb i{display:flex;align-items:center;justify-content:center;font:600 .68rem/1 system-ui;font-style:normal;color:#0e1116;min-width:0}
+.pH{background:#7fb0ea}.pD{background:#7a8699}.pA{background:#e59a6b}
+.pbr.m .pb{height:12px;opacity:.7}.pbr.m .pb i{font-size:.6rem}
+.ana{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:.88rem;line-height:1.4}
+.ana b{display:block;margin-bottom:3px}
+.ana small{display:block;color:var(--mut);margin-top:6px;line-height:1.35}
+.ana.yes{background:linear-gradient(180deg,rgba(89,201,149,.16),rgba(89,201,149,.07));border:1px solid rgba(89,201,149,.5)}
+.ana.yes b{color:var(--ok);font-size:1.02rem}
+.ana.no{border:1px dashed var(--line);color:var(--mut)}
+.ana.no b{font-size:.68rem;letter-spacing:.14em;color:var(--mut)}
+.det{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:.82rem}
+.open .det{display:block}
+.r{display:grid;grid-template-columns:1.6fr repeat(3,.7fr) .9fr;gap:4px;padding:4px 0}
+.r.h{color:var(--mut)}
+.r span:not(:first-child){text-align:right}
+.tg{color:var(--mut);font-size:.78rem;line-height:1.4;margin:6px 0}
+.msg{color:var(--mut);margin-top:16px}
+.pos{color:var(--ok)}.neg{color:var(--ko)}
+.k{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.k div{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:12px}
+.k b{display:block;font:600 1.6rem/1.15 ui-serif,"New York",Georgia,serif}
+.k small{color:var(--mut);font-size:.75rem;line-height:1.3;display:block;margin-top:2px}
+button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--tx);color:var(--bg);font-size:.95rem;font-weight:600}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+.bd{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.74rem;background:var(--card2);border:1px solid var(--line);margin:4px 6px 0 0;color:var(--mut)}
+.bd.w{background:rgba(89,201,149,.15);border-color:rgba(89,201,149,.4);color:var(--ok)}
+.bd.l{background:rgba(229,118,107,.14);border-color:rgba(229,118,107,.4);color:var(--ko)}
+#log{white-space:pre-wrap;color:var(--mut);font-size:.84rem;margin-top:10px}
+label{display:block;font-size:.8rem;color:var(--mut);margin:14px 0 5px;letter-spacing:.03em}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
+.l{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.l:first-of-type{border-top:0}
+.d{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--mut)}
+.ok .d{background:var(--ok)}.ko .d{background:var(--ko)}.wa .d{background:var(--wa)}
+.l small{display:block;color:var(--mut)}
+.nav a{display:flex;align-items:center;justify-content:center;gap:6px}
+svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ch{margin-top:12px}
+.ch h3{font:600 .95rem/1.2 ui-serif,"New York",Georgia,serif;margin:0 0 2px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ch h3 small{font:500 .78rem system-ui}
+.ch svg.g2{width:100%;height:auto;display:block;margin-top:8px;overflow:visible}
+.ch .ax{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+.ch text{fill:var(--mut);font:10px system-ui}
+.bd svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
+details{border-top:1px solid var(--line);padding:11px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--mut);font-weight:400}
+details[open] summary::after{content:"–"}
+details p{margin:8px 0 0;color:var(--mut);font-size:.9rem;line-height:1.45}
+</style>
+</head>
+<body>
+<main>
+<nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a><a href="aide.html" class="on" data-i="help">Aide</a></nav>
+<h1>Aide</h1>
+<p class="s">Les mots qu’on voit dans l’appli, expliqués simplement.</p>
+<div class="card" style="margin-top:0">
+<details><summary>Pinnacle</summary><p>Un bookmaker réputé pour ses cotes très précises et ses marges faibles. L’appli l’utilise comme référence du « vrai » niveau de probabilité. On ne parie pas chez lui (non agréé en France), on s’en sert pour juger les cotes des bookmakers français.</p></details>
+<details><summary>Marge du bookmaker</summary><p>La part que le bookmaker garde. Si les trois issues d’un match avaient chacune une cote juste, leurs probabilités feraient 100 %. Chez les bookmakers, elles font 103 % ou 106 % : l’excédent est sa marge. Plus elle est basse, mieux c’est pour toi.</p></details>
+<details><summary>Cote juste</summary><p>La cote de Pinnacle une fois sa marge retirée. C’est la meilleure estimation disponible de la vraie probabilité du résultat. Exemple : une cote juste de 2,00 correspond à 50 % de chances.</p></details>
+<details><summary>Value (valeur)</summary><p>L’écart entre une cote française et la cote juste. Une value de +3 % signifie que, si Pinnacle a raison, miser sur cette cote rapporte en moyenne 3 % de plus que la mise, sur un grand nombre de paris. Ça ne dit rien sur un pari isolé : il peut perdre.</p></details>
+<details><summary>Mode strict</summary><p>La règle actuelle de l’appli : un pari est proposé seulement si une cote française dépasse la cote juste de Pinnacle d’au moins 2 %. Le modèle statistique n’intervient plus dans la décision, car son test sur 7 700 matchs passés a montré qu’il ne battait pas le marché.</p></details>
+<details><summary>NO BET</summary><p>L’appli ne te propose rien : aucune cote ne dépasse assez la cote juste. C’est le résultat normal et le plus fréquent. Ne pas parier est une décision valable.</p></details>
+<details><summary>Indice de confiance</summary><p>Une note sur 100 qui dépend du nombre de bookmakers français qui proposent le match et de la taille de l’écart. Ce n’est pas une probabilité de gagner.</p></details>
+<details><summary>Cote de clôture</summary><p>La cote de Pinnacle juste avant le coup d’envoi. C’est la plus précise de la journée, car elle intègre toutes les informations (blessures, compositions, argent des parieurs).</p></details>
+<details><summary>Écart avec la clôture</summary><p>La mesure la plus fiable pour savoir si l’appli trouve de vrais avantages. Si la cote que tu as prise est régulièrement meilleure que la cote de clôture, c’est un bon signe, même avant d’avoir beaucoup de résultats. S’il est négatif, le marché a plutôt donné tort aux paris proposés.</p></details>
+<details><summary>ROI (rendement)</summary><p>Ce que rapportent les paris par rapport aux mises. Avec une mise fixe de 1 sur chaque pari, un ROI de +5 % veut dire +0,05 par pari en moyenne. Sur peu de paris, le hasard domine : il faut au moins 200 paris pour en tirer quelque chose.</p></details>
+<details><summary>Taux de réussite</summary><p>La part de paris gagnés. Il n’a de sens qu’en regard de la cote : gagner 33 % des paris à une cote de 3 est neutre, gagner 33 % à une cote de 2 est perdant.</p></details>
+<details><summary>Journal en écriture seule</summary><p>Chaque proposition est enregistrée avec la cote et l’heure du relevé, puis n’est plus jamais modifiée. On ajoute seulement la cote de clôture et le résultat. Ça évite de se raconter une histoire après coup.</p></details>
+<details><summary>Crédits (The Odds API)</summary><p>Chaque actualisation de cotes consomme des crédits : 500 par mois sur l’offre gratuite, environ 12 par jour pour l’analyse automatique. L’analyse automatique s’arrête sous 30 crédits.</p></details>
+<details><summary>Mes paris réels</summary><p>Le bouton « J’ai parié » sur une proposition enregistre ta mise et la cote que tu as obtenue. Le suivi calcule alors ton gain réel, distinct des paris théoriques de l’appli.</p></details>
+</div>
+<div class="card"><div class="hd">À garder en tête</div>
+<p class="s" style="margin-top:8px">Aucun pari n’est garanti. Le modèle de l’appli n’a pas montré qu’il battait le marché, et le mode strict n’est pas encore prouvé : seul le suivi dira si les paris proposés valent quelque chose. N’engage que de l’argent que tu peux perdre, et vérifie toujours la cote sur le site du bookmaker avant de parier.</p>
+<p class="s">En cas de difficulté avec le jeu : Joueurs Info Service, 09 74 75 13 13 (appel non surtaxé).</p></div>
+</main>
+<script>
+var IC={help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'};
+function ico(n){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.innerHTML=IC[n];return s}
+[].forEach.call(document.querySelectorAll("[data-i]"),function(a){a.insertBefore(ico(a.getAttribute("data-i")),a.firstChild)});
+</script>
+</body>
+</html>
