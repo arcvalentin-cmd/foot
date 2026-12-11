@@ -83,6 +83,12 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 .l small{display:block;color:var(--mut)}
 .nav a{display:flex;align-items:center;justify-content:center;gap:6px}
 svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ch{margin-top:12px}
+.ch h3{font:600 .95rem/1.2 ui-serif,"New York",Georgia,serif;margin:0 0 2px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ch h3 small{font:500 .78rem system-ui}
+.ch svg.g2{width:100%;height:auto;display:block;margin-top:8px;overflow:visible}
+.ch .ax{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+.ch text{fill:var(--mut);font:10px system-ui}
 .bd svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
 </style>
 </head>
@@ -91,6 +97,7 @@ svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 <nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" class="on" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a></nav>
 <h1>Suivi</h1>
 <div class="card" id="stats"></div>
+<div id="charts"></div>
 <button id="bc">Relever les cotes de clôture (1 crédit)</button>
 <button id="br" class="o">Mettre à jour les résultats</button>
 <button id="bx" class="o">Copier le journal</button>
@@ -148,6 +155,55 @@ function showStats(){
   c.appendChild(g);
   c.appendChild(el("p","s","Sous 200 propositions suivies, ces chiffres ne prouvent rien : le hasard pèse plus que le modèle. Un écart positif avec la clôture est le meilleur signe précoce.")).style.marginTop="10px";
 }
+function svgEl(t,a){var e=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)e.setAttribute(k,a[k]);return e}
+function chartCard(title,val,cls,sub){
+  var c=el("div","card ch"),h=el("h3","",title);h.appendChild(el("small",cls,val));c.appendChild(h);
+  c.appendChild(el("div","s",sub)).style.margin="0";return c;
+}
+function frame(vals,W,H,P){
+  var mn=Math.min.apply(null,vals.concat([0])),mx=Math.max.apply(null,vals.concat([0]));
+  if(mx-mn<1e-9){mx+=1;mn-=1}
+  var pad=(mx-mn)*.12;mn-=pad;mx+=pad;
+  return {y:function(v){return P+(mx-v)/(mx-mn)*(H-2*P)},mn:mn,mx:mx};
+}
+function showCharts(){
+  var C=$("charts");C.innerHTML="";
+  var by=J.slice().sort(function(a,b){return Date.parse(a.coup)-Date.parse(b.coup)});
+  var cum=[],run=0,clv=[],W=320,H=120,P=10,i;
+  by.forEach(function(j){
+    var s=S[j.id]||{};
+    if(s.res){run+=(s.res.k===KEY[j.pari]?j.cote-1:-1);cum.push(run)}
+    if(s.close)clv.push(j.cote*s.close.p[KEY[j.pari]]-1);
+  });
+  if(!cum.length&&!clv.length){
+    var c=el("div","card ch");c.appendChild(el("p","s","Les graphiques (gain cumulé et écart avec la clôture) apparaîtront dès les premiers résultats et les premières cotes de clôture."));
+    c.firstChild.style.margin="0";C.appendChild(c);return;
+  }
+  if(cum.length){
+    var last=cum[cum.length-1],card=chartCard("Gain cumulé",sg(last,2)+" unité"+(Math.abs(last)>=2?"s":""),last>=0?"pos":"neg","Mise fixe de 1 par pari, dans l’ordre des matchs ("+cum.length+" résultat"+(cum.length>1?"s":"")+").");
+    var fr=frame(cum,W,H,P),sv=svgEl("svg",{"class":"g2",viewBox:"0 0 "+W+" "+H});
+    sv.appendChild(svgEl("line",{x1:0,x2:W,y1:fr.y(0),y2:fr.y(0),"class":"ax"}));
+    var n=cum.length,xs=function(k){return n===1?W/2:8+k*(W-16)/(n-1)},d="";
+    cum.forEach(function(v,k){d+=(k?"L":"M")+xs(k).toFixed(1)+" "+fr.y(v).toFixed(1)});
+    var col=last>=0?"#59c995":"#e5766b";
+    sv.appendChild(svgEl("path",{d:d,fill:"none",stroke:col,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    cum.forEach(function(v,k){sv.appendChild(svgEl("circle",{cx:xs(k),cy:fr.y(v),r:3,fill:col}))});
+    var t0=svgEl("text",{x:2,y:fr.y(0)-3});t0.textContent="0";sv.appendChild(t0);
+    card.appendChild(sv);C.appendChild(card);
+  }
+  if(clv.length){
+    var avg=clv.reduce(function(a,b){return a+b},0)/clv.length*100;
+    var card2=chartCard("Écart avec la clôture",sg(avg,1)+" % en moyenne",avg>=0?"pos":"neg","Un pari par barre, en %. Vert : tu as pris une meilleure cote que la clôture Pinnacle (bon signe). Rouge : le marché a donné tort au pari.");
+    var vals=clv.map(function(v){return v*100}),fr2=frame(vals,W,H,P),sv2=svgEl("svg",{"class":"g2",viewBox:"0 0 "+W+" "+H});
+    var m=vals.length,bw=Math.min(28,(W-16)/m*.7),z=fr2.y(0);
+    sv2.appendChild(svgEl("line",{x1:0,x2:W,y1:z,y2:z,"class":"ax"}));
+    vals.forEach(function(v,k){
+      var x=m===1?W/2:8+bw/2+k*(W-16-bw)/(m-1),y=fr2.y(v);
+      sv2.appendChild(svgEl("rect",{x:x-bw/2,y:Math.min(y,z),width:bw,height:Math.max(1.5,Math.abs(y-z)),rx:2,fill:v>=0?"#59c995":"#e5766b"}));
+    });
+    card2.appendChild(sv2);C.appendChild(card2);
+  }
+}
 function showList(){
   var L=$("list");L.innerHTML="";
   if(!J.length){var c=el("div","card");c.appendChild(el("p","s","Aucune proposition enregistrée. L’analyste en ajoute automatiquement."));L.appendChild(c);return}
@@ -171,9 +227,9 @@ async function api(path,method,body){
   if(!r.ok)throw new Error(j.error||("code "+r.status));
   return j;
 }
-function refresh(){if(!remote)read();showStats();showList()}
+function refresh(){if(!remote)read();showStats();showCharts();showList()}
 async function sync(){
-  if(!st("k_tok")){read();showStats();showList();return}
+  if(!st("k_tok")){read();showStats();showCharts();showList();return}
   try{
     var d=await api("/api/journal"),loc=[],ls={};
     try{loc=JSON.parse(st("journal")||"[]");ls=JSON.parse(st("suivi")||"{}")}catch(e){}
@@ -183,7 +239,7 @@ async function sync(){
     J=d.journal;S=d.suivi;remote=true;
     $("mode").textContent="Mode automatique : le relais relève les clôtures et les résultats sans que tu ouvres l’appli.";
   }catch(e){remote=false;read();$("mode").textContent="Relais indisponible ("+e.message+") : journal local.";}
-  showStats();showList();
+  showStats();showCharts();showList();
 }
 async function runTask(task,label){
   try{var r=await api("/api/run?task="+task,"POST");log(label+" : "+JSON.stringify(r));await sync()}
