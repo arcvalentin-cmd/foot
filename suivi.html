@@ -104,7 +104,6 @@ svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 <main>
 <nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" class="on" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a><a href="comparaison.html" data-i="chart">Méthodes</a><a href="aide.html" data-i="help">Aide</a></nav>
 <h1>Suivi</h1>
-<div class="seg" id="ver" style="margin-bottom:10px"></div>
 <div class="card" id="stats"></div>
 <div id="mine"></div>
 <div id="charts"></div>
@@ -132,18 +131,12 @@ function sg(x,d){return (x>0?"+":"")+f(x,d)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function log(t){$("log").textContent=t}
 var J=[],S={};
-var VER="strict",MYB={},LIVE={};
+var VER="all",MYB={},LIVE={};
 function liveText(l){return (l.st==="PAUSED"?"Mi-temps":"En cours")+(l.h!=null&&l.a!=null?" · "+l.h+"-"+l.a:"")+(l.min?" · "+l.min+"’":"")}
 
 function verOf(j){return /^v2/.test(j.modele||"")?"strict":"ancien"}
 function JV(){return VER==="all"?J:J.filter(function(j){return verOf(j)===VER})}
-function showVer(){
-  var w=$("ver");w.innerHTML="";
-  [["strict","Mode strict"],["ancien","Ancien modèle"],["all","Tout"]].forEach(function(o){
-    var b=el("button",VER===o[0]?"on":"",o[1]);b.onclick=function(){VER=o[0];showAll()};w.appendChild(b);
-  });
-}
-function showAll(){showVer();showStats();showMine();showCharts();showDetail();showList()}
+function showAll(){showStats();showMine();showCharts();showDetail();showList()}
 
 /* statistiques */
 function stats(J,S){
