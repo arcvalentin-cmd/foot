@@ -40,7 +40,7 @@ a{color:var(--ac)}
 <body>
 <main>
 <h1>Matchs et cotes</h1>
-<p class="s">Meilleure cote 1N2 de chaque issue, comparée au consensus des bookmakers (marge retirée). C’est un écart de marché, pas une prédiction : aucun pari n’est conseillé ici.</p>
+<p class="s">Meilleures cotes 1N2 des bookmakers agréés en France (Betclic, Winamax, Unibet, NetBet, PMU), comparées à Pinnacle, la référence du marché, marge retirée. C’est un écart de marché, pas une prédiction : aucun pari n’est conseillé ici.</p>
 <div id="tabs"></div>
 <div class="bar"><button id="ref">Actualiser</button><span class="s" id="age" style="margin:0"></span></div>
 <div id="out"></div>
@@ -55,6 +55,7 @@ function f(n,d){return n.toLocaleString("fr-FR",{minimumFractionDigits:d,maximum
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function hhmm(s){var d=new Date(s);return isNaN(d)?"?":d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 
+var FR=["betclic_fr","winamax_fr","unibet_fr","netbet_fr","pmu_fr"];
 function analyse(e){
   var books=[];
   (e.bookmakers||[]).forEach(function(b){
@@ -68,14 +69,16 @@ function analyse(e){
     });
     if(!o.H||!o.D||!o.A)return;
     var r={H:1/o.H,D:1/o.D,A:1/o.A},s=r.H+r.D+r.A;
-    books.push({name:b.title,upd:m.last_update||b.last_update,o:o,p:{H:r.H/s,D:r.D/s,A:r.A/s}});
+    books.push({key:b.key,name:b.title,upd:m.last_update||b.last_update,o:o,p:{H:r.H/s,D:r.D/s,A:r.A/s}});
   });
-  if(!books.length)return null;
-  var res={books:books,cons:{},best:{}};
+  var play=books.filter(function(b){return FR.indexOf(b.key)>-1});
+  if(!play.length)return null;
+  var ref=books.filter(function(b){return b.key==="pinnacle"})[0];
+  var res={books:books,play:play,cons:{},best:{},refName:ref?"Pinnacle":"moyenne FR"};
   ["H","D","A"].forEach(function(k){
-    var sum=0,bb=null;
-    books.forEach(function(b){sum+=b.p[k];if(!bb||b.o[k]>bb.o[k])bb=b});
-    res.cons[k]=sum/books.length;
+    var bb=null,sum=0;
+    play.forEach(function(b){sum+=b.p[k];if(!bb||b.o[k]>bb.o[k])bb=b});
+    res.cons[k]=ref?ref.p[k]:sum/play.length;
     res.best[k]={price:bb.o[k],name:bb.name,upd:bb.upd,edge:bb.o[k]*res.cons[k]-1};
   });
   return res;
@@ -91,15 +94,15 @@ function render(data){
     var e=x.e,a=x.a,c=el("div","card");
     var hd=el("div","hd");hd.appendChild(el("span","",e.home_team));hd.appendChild(el("span","",e.away_team));
     c.appendChild(hd);
-    c.appendChild(el("div","dt",new Date(e.commence_time).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+a.books.length+" bookmakers"));
+    c.appendChild(el("div","dt",new Date(e.commence_time).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+a.play.length+" bookmaker"+(a.play.length>1?"s":"")+" FR"));
     var g=el("div","g");
     ["H","D","A"].forEach(function(k){
       var b=a.best[k],cell=el("div","c");
       cell.appendChild(el("small","",lab[k]));
       cell.appendChild(el("b","",f(b.price,2)));
       cell.appendChild(el("small","",b.name+" · "+hhmm(b.upd)));
-      cell.appendChild(el("small","","marché "+f(a.cons[k]*100,0)+" %"));
-      cell.appendChild(el("small","e"+(b.edge>0?" pos":""),(b.edge>0?"+":"")+f(b.edge*100,1)+" % vs marché"));
+      cell.appendChild(el("small","",a.refName+" "+f(a.cons[k]*100,0)+" %"));
+      cell.appendChild(el("small","e"+(b.edge>0?" pos":""),(b.edge>0?"+":"")+f(b.edge*100,1)+" % vs réf."));
       g.appendChild(cell);
     });
     c.appendChild(g);
@@ -107,10 +110,10 @@ function render(data){
     var h=el("div","r h");["Bookmaker","1","N","2","Maj."].forEach(function(t){h.appendChild(el("span","",t))});det.appendChild(h);
     a.books.forEach(function(b){
       var r=el("div","r");
-      [b.name,f(b.o.H,2),f(b.o.D,2),f(b.o.A,2),hhmm(b.upd)].forEach(function(t){r.appendChild(el("span","",t))});
+      [b.name+(b.key==="pinnacle"?" (réf.)":(FR.indexOf(b.key)>-1?"":" *")),f(b.o.H,2),f(b.o.D,2),f(b.o.A,2),hhmm(b.upd)].forEach(function(t){r.appendChild(el("span","",t))});
       det.appendChild(r);
     });
-    det.appendChild(el("div","tg","Source : The Odds API. Heures de dernière mise à jour par bookmaker."));
+    det.appendChild(el("div","tg","Source : The Odds API. Heures de dernière mise à jour par bookmaker. Pinnacle sert de référence ; * = non jouable en France."));
     c.appendChild(det);
     c.onclick=function(){c.classList.toggle("open")};
     out.appendChild(c);
@@ -120,12 +123,12 @@ function render(data){
 async function load(force){
   var lg=LG[cur],key=st("k_od"),out=$("out"),btn=$("ref");
   if(!key){out.innerHTML="";var p=el("p","msg","Aucune clé The Odds API enregistrée. ");var a=el("a","","Saisis-la dans Test des clés.");a.href="test.html";p.appendChild(a);out.appendChild(p);$("age").textContent="";return}
-  var ck="c_"+lg[2],cache=null;
+  var ck="c2_"+lg[2],cache=null;
   try{cache=JSON.parse(st(ck)||"null")}catch(e){}
   if(cache&&!force&&Date.now()-cache.t<TTL){render(cache.data);age(cache);return}
   btn.disabled=true;btn.textContent="Chargement…";
   try{
-    var r=await fetch("https://api.the-odds-api.com/v4/sports/"+lg[2]+"/odds/?regions=eu&markets=h2h&oddsFormat=decimal&apiKey="+encodeURIComponent(key));
+    var r=await fetch("https://api.the-odds-api.com/v4/sports/"+lg[2]+"/odds/?bookmakers=pinnacle,betclic_fr,winamax_fr,unibet_fr,netbet_fr,pmu_fr&markets=h2h&oddsFormat=decimal&apiKey="+encodeURIComponent(key));
     var j=await r.json();
     if(!r.ok||!Array.isArray(j))throw new Error((j&&j.message)||("Code "+r.status));
     cache={t:Date.now(),data:j,rem:r.headers.get("x-requests-remaining")};
