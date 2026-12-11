@@ -83,7 +83,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 <h1>Analyste</h1>
 <p class="s">Modèle comparé à Pinnacle (référence du marché) puis aux cotes françaises. Pari proposé seulement si la value est nette, sinon NO BET.</p>
 <div id="tabs"></div>
-<div class="bar"><button id="ref">Actualiser</button><span class="s" id="age" style="margin:0"></span></div>
+<div class="bar"><button id="ref">Tout actualiser</button><span class="s" id="age" style="margin:0"></span></div>
 <div id="out"></div>
 <p class="s" style="margin-top:20px">Source des cotes : The Odds API.</p>
 </main>
@@ -212,6 +212,13 @@ function journal(e,lg,d){
   st("journal",JSON.stringify(j));return j.length;
 }
 
+var lastFD=0;
+async function fdFetch(url,key){
+  var w=lastFD+6500-Date.now();
+  if(w>0)await new Promise(function(r){setTimeout(r,w)});
+  lastFD=Date.now();
+  return fetch(url,{headers:{"X-Auth-Token":key}});
+}
 /* ---------- données de matchs ---------- */
 async function results(code){
   var ck="r_"+code,c=null;try{c=JSON.parse(st(ck)||"null")}catch(e){}
@@ -219,7 +226,7 @@ async function results(code){
   var fk=st("k_fd");if(!fk)throw new Error("clé football-data.org manquante (voir Test des clés)");
   var ms=[],teams={},S=[["",1],["&season=2025",0.6]];
   for(var i=0;i<S.length;i++){
-    var r=await fetch(RELAY+"/v4/competitions/"+code+"/matches?status=FINISHED"+S[i][0],{headers:{"X-Auth-Token":fk}});
+    var r=await fdFetch(RELAY+"/v4/competitions/"+code+"/matches?status=FINISHED"+S[i][0],fk);
     var j=await r.json();
     if(!r.ok||!j.matches){if(i===0)throw new Error((j&&j.message)||("code "+r.status));continue}
     j.matches.forEach(function(m){
@@ -244,61 +251,83 @@ function bar(lbl,p,cls){
   ["H","D","A"].forEach(function(k){var i=el("i","p"+k,String(Math.round(p[k]*100)));i.style.flexBasis=(p[k]*100)+"%";b.appendChild(i)});
   w.appendChild(b);return w;
 }
-function render(data,mdl,lg){
-  var out=$("out");
-  var evs=(data||[]).map(function(e){return {e:e,a:analyse(e)}}).filter(function(x){return x.a});
-  evs.sort(function(x,y){return new Date(x.e.commence_time)-new Date(y.e.commence_time)});
-  if(!evs.length){out.appendChild(el("p","msg","Aucun match avec cotes pour l’instant dans cette compétition."));return}
-  var nb=0;
-  evs.forEach(function(x){
-    var e=x.e,a=x.a,c=el("div","card"),pr=null;
-    if(mdl){
-      var hid=findTeam(e.home_team,mdl.teams),aid=findTeam(e.away_team,mdl.teams);
-      if(hid&&aid&&hid!==aid)pr=predict(mdl.M,+hid,+aid);
-    }
-    var d=decide(a,pr);
-    var hd=el("div","hd");hd.appendChild(el("span","",e.home_team));hd.appendChild(el("span","",e.away_team));
-    c.appendChild(hd);
-    c.appendChild(el("div","dt",new Date(e.commence_time).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+a.play.length+" bookmaker"+(a.play.length>1?"s":"")+" FR"));
-    var g=el("div","g");
-    ["H","D","A"].forEach(function(k){
-      var b=a.best[k],cell=el("div","c");
-      cell.appendChild(el("small","",LAB[k]));
-      cell.appendChild(el("b","",f(b.price,2)));
-      cell.appendChild(el("small","",b.name+" · "+hhmm(b.upd)));
-      g.appendChild(cell);
-    });
-    c.appendChild(g);
-    c.appendChild(bar(a.refName,a.cons,""));if(pr)c.appendChild(bar("Modèle",pr," m"));
-    var an=el("div","ana "+(d.no?"no":"yes"));
-    if(d.no){an.appendChild(el("b","","NO BET"));an.appendChild(el("span","",d.no))}
-    else{
-      var B=d.best;nb++;journal(e,lg,d);
-      an.appendChild(el("b","","PARI PROPOSÉ : "+LAB[B.k]+" à "+f(B.o,2)+" ("+B.bk+")"));
-      an.appendChild(el("span","","Probabilité estimée "+pct(B.pf)+" contre "+pct(B.imp)+" pour la cote. Value "+(B.vf>0?"+":"")+f(B.vf*100,1)+" %."));
-      an.appendChild(el("small","","Indice de confiance "+d.conf+"/100 (ce n’est pas une probabilité). Cote relevée à "+hhmm(B.upd)+" : vérifie-la avant de parier."));
-    }
-    c.appendChild(an);
-    var det=el("div","det");
-    if(pr){
-      det.appendChild(el("div","tg","Arguments : "+e.home_team+" attaque ×"+f(pr.ah,2)+", défense ×"+f(pr.dh,2)+" ; "+e.away_team+" attaque ×"+f(pr.aa,2)+", défense ×"+f(pr.da,2)+" (1 = moyenne de la ligue ; une défense sous 1 est solide). Buts attendus "+f(pr.l,1)+" - "+f(pr.u,1)+", plus de 2,5 buts "+pct(pr.o25)+", les deux marquent "+pct(pr.bt)+"."));
-      det.appendChild(el("div","tg","Risques : blessures, suspensions et compositions ne sont pas pris en compte ; modèle fondé sur "+pr.n+" matchs ou plus par équipe ; probabilité finale = "+pct(W_MODEL)+" modèle + "+pct(1-W_MODEL)+" "+a.refName+"."));
-    }
-    var h=el("div","r h");["Bookmaker","1","N","2","Maj."].forEach(function(t){h.appendChild(el("span","",t))});det.appendChild(h);
-    a.books.forEach(function(b){
-      var r=el("div","r");
-      [b.name+(b.key==="pinnacle"?" (réf.)":(FR.indexOf(b.key)>-1?"":" *")),f(b.o.H,2),f(b.o.D,2),f(b.o.A,2),hhmm(b.upd)].forEach(function(t){r.appendChild(el("span","",t))});
-      det.appendChild(r);
-    });
-    det.appendChild(el("div","tg","Source des cotes : The Odds API. Pinnacle sert de référence ; * = non jouable en France."));
-    c.appendChild(det);
-    c.onclick=function(){c.classList.toggle("open")};
-    out.appendChild(c);
-  });
-  var sum=el("p","s",nb?nb+" pari"+(nb>1?"s proposés":" proposé")+" sur "+evs.length+" matchs.":"NO BET sur les "+evs.length+" matchs : aucune opportunité suffisante.");
-  out.insertBefore(sum,out.firstChild);
+function evalEv(e,a,mdl){
+  var pr=null;
+  if(mdl){
+    var hid=findTeam(e.home_team,mdl.teams),aid=findTeam(e.away_team,mdl.teams);
+    if(hid&&aid&&hid!==aid)pr=predict(mdl.M,+hid,+aid);
+  }
+  return {pr:pr,d:decide(a,pr)};
 }
-
+function until(t){
+  var m=Math.round((Date.parse(t)-Date.now())/60000);
+  if(m<60)return "dans "+Math.max(m,0)+" min";
+  var h=Math.round(m/60);
+  return h<48?"dans "+h+" h":"dans "+Math.round(h/24)+" j";
+}
+function cat(s){
+  if(/^Échantillon/.test(s))return "données insuffisantes";
+  if(/^Le modèle s/.test(s))return "modèle trop éloigné du marché";
+  if(/^Aucune issue n’offre/.test(s))return "value insuffisante";
+  if(/^Modèle indisponible/.test(s))return "équipe non reconnue";
+  return "autre raison";
+}
+function card(e,a,pr,d,lgName,tag){
+  var c=el("div","card");
+  var hd=el("div","hd");hd.appendChild(el("span","",e.home_team));hd.appendChild(el("span","",e.away_team));
+  c.appendChild(hd);
+  c.appendChild(el("div","dt",(tag?lgName+" · ":"")+new Date(e.commence_time).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" ("+until(e.commence_time)+") · "+a.play.length+" bookmaker"+(a.play.length>1?"s":"")+" FR"));
+  var g=el("div","g");
+  ["H","D","A"].forEach(function(k){
+    var b=a.best[k],cell=el("div","c");
+    cell.appendChild(el("small","",LAB[k]));
+    cell.appendChild(el("b","",f(b.price,2)));
+    cell.appendChild(el("small","",b.name+" · "+hhmm(b.upd)));
+    g.appendChild(cell);
+  });
+  c.appendChild(g);
+  c.appendChild(bar(a.refName,a.cons,""));if(pr)c.appendChild(bar("Modèle",pr," m"));
+  var an=el("div","ana "+(d.no?"no":"yes"));
+  if(d.no){an.appendChild(el("b","","NO BET"));an.appendChild(el("span","",d.no))}
+  else{
+    var B=d.best;
+    an.appendChild(el("b","","PARI PROPOSÉ : "+LAB[B.k]+" à "+f(B.o,2)+" ("+B.bk+")"));
+    an.appendChild(el("span","","Probabilité estimée "+pct(B.pf)+" contre "+pct(B.imp)+" pour la cote. Value "+(B.vf>0?"+":"")+f(B.vf*100,1)+" %."));
+    an.appendChild(el("small","","Modèle "+pct(B.pm)+" · "+a.refName+" "+pct(a.cons[B.k])+" · indice de confiance "+d.conf+"/100 (ce n’est pas une probabilité). Cote relevée à "+hhmm(B.upd)+" : vérifie-la avant de parier."));
+  }
+  c.appendChild(an);
+  var det=el("div","det");
+  if(pr){
+    det.appendChild(el("div","tg","Arguments : "+e.home_team+" attaque ×"+f(pr.ah,2)+", défense ×"+f(pr.dh,2)+" ; "+e.away_team+" attaque ×"+f(pr.aa,2)+", défense ×"+f(pr.da,2)+" (1 = moyenne de la ligue ; une défense sous 1 est solide). Buts attendus "+f(pr.l,1)+" - "+f(pr.u,1)+", plus de 2,5 buts "+pct(pr.o25)+", les deux marquent "+pct(pr.bt)+"."));
+    det.appendChild(el("div","tg","Risques : blessures, suspensions et compositions ne sont pas pris en compte ; modèle fondé sur "+pr.n+" matchs ou plus par équipe ; probabilité finale = "+pct(W_MODEL)+" modèle + "+pct(1-W_MODEL)+" "+a.refName+"."));
+  }
+  var h=el("div","r h");["Bookmaker","1","N","2","Maj."].forEach(function(t){h.appendChild(el("span","",t))});det.appendChild(h);
+  a.books.forEach(function(b){
+    var r=el("div","r");
+    [b.name+(b.key==="pinnacle"?" (réf.)":(FR.indexOf(b.key)>-1?"":" *")),f(b.o.H,2),f(b.o.D,2),f(b.o.A,2),hhmm(b.upd)].forEach(function(t){r.appendChild(el("span","",t))});
+    det.appendChild(r);
+  });
+  det.appendChild(el("div","tg","Source des cotes : The Odds API. Pinnacle sert de référence ; * = non jouable en France."));
+  c.appendChild(det);
+  c.onclick=function(){c.classList.toggle("open")};
+  return c;
+}
+function listEvents(data,horizon){
+  var lim=horizon?Date.now()+horizon:Infinity;
+  return (data||[]).filter(function(e){var t=Date.parse(e.commence_time);return t<lim}).map(function(e){return {e:e,a:analyse(e)}}).filter(function(x){return x.a}).sort(function(x,y){return new Date(x.e.commence_time)-new Date(y.e.commence_time)});
+}
+function render(data,mdl,lg){
+  var out=$("out"),evs=listEvents(data,0),nb=0;
+  if(!evs.length){out.appendChild(el("p","msg","Aucun match avec cotes pour l’instant dans cette compétition."));return}
+  var frag=[];
+  evs.forEach(function(x){
+    var r=evalEv(x.e,x.a,mdl);
+    if(!r.d.no){nb++;journal(x.e,lg,r.d)}
+    frag.push(card(x.e,x.a,r.pr,r.d,lg,false));
+  });
+  out.appendChild(el("p","s",nb?nb+" pari"+(nb>1?"s proposés":" proposé")+" sur "+evs.length+" matchs.":"NO BET sur les "+evs.length+" matchs : aucune opportunité suffisante."));
+  frag.forEach(function(c){out.appendChild(c)});
+}
 async function load(force){
   var lg=LG[cur],key=st("k_od"),out=$("out"),btn=$("ref");
   out.innerHTML="";
@@ -324,6 +353,53 @@ async function load(force){
   }
   btn.disabled=false;btn.textContent="Actualiser";
 }
+
+var HORIZON=72*3600e3;
+async function loadAll(force){
+  var out=$("out"),btn=$("ref"),key=st("k_od");
+  out.innerHTML="";
+  if(!key){var p=el("p","msg","Aucune clé The Odds API enregistrée. ");var l=el("a","","Saisis-la dans Clés.");l.href="test.html";p.appendChild(l);out.appendChild(p);$("age").textContent="";return}
+  btn.disabled=true;btn.textContent="Analyse…";
+  var props=[],tot=0,why={},errs=[],oldest=Date.now(),rem=null,L=LG.filter(function(l){return l[0]!=="EL"});
+  for(var i=0;i<L.length;i++){
+    var lg=L[i],cache=null,data=null;
+    $("age").textContent="Analyse : "+lg[1]+" ("+(i+1)+"/"+L.length+")…";
+    try{cache=JSON.parse(st("c2_"+lg[2])||"null")}catch(e){}
+    if(cache&&!force&&Date.now()-cache.t<TTL)data=cache.data;
+    else try{
+      var r=await fetch("https://api.the-odds-api.com/v4/sports/"+lg[2]+"/odds/?bookmakers=pinnacle,betclic_fr,winamax_fr,unibet_fr,netbet_fr,pmu_fr&markets=h2h&oddsFormat=decimal&apiKey="+encodeURIComponent(key));
+      var j=await r.json();
+      if(!r.ok||!Array.isArray(j))throw new Error((j&&j.message)||("code "+r.status));
+      cache={t:Date.now(),data:j,rem:r.headers.get("x-requests-remaining")};
+      st("c2_"+lg[2],JSON.stringify(cache));data=j;
+    }catch(e){errs.push(lg[1]+" : cotes indisponibles ("+e.message+")");if(cache)data=cache.data}
+    if(!data)continue;
+    if(cache){oldest=Math.min(oldest,cache.t);if(cache.rem)rem=cache.rem}
+    var evs=listEvents(data,HORIZON);
+    if(!evs.length)continue;
+    var mdl=null;
+    try{mdl=await modelFor(lg[0])}catch(e){errs.push(lg[1]+" : modèle indisponible ("+e.message+")")}
+    evs.forEach(function(x){
+      tot++;
+      var r2=evalEv(x.e,x.a,mdl);
+      if(r2.d.no){var c=cat(r2.d.no);why[c]=(why[c]||0)+1}
+      else{journal(x.e,lg[1],r2.d);props.push({x:x,r:r2,lg:lg[1]})}
+    });
+  }
+  props.sort(function(p,q){return new Date(p.x.e.commence_time)-new Date(q.x.e.commence_time)});
+  out.appendChild(el("p","s",props.length?props.length+" proposition"+(props.length>1?"s":"")+" sur "+tot+" matchs des 72 prochaines heures.":"NO BET sur les "+tot+" matchs des 72 prochaines heures : aucune opportunité suffisante."));
+  props.forEach(function(p){out.appendChild(card(p.x.e,p.x.a,p.r.pr,p.r.d,p.lg,true))});
+  var ks=Object.keys(why);
+  if(ks.length){
+    var box=el("div","card");
+    box.appendChild(el("div","hd","Matchs écartés"));
+    box.appendChild(el("div","tg",ks.map(function(k){return why[k]+" × "+k}).join(" · ")+". Ouvre une compétition pour voir le détail de chaque match."));
+    out.appendChild(box);
+  }
+  errs.forEach(function(m){out.appendChild(el("p","msg",m))});
+  age({t:oldest,rem:rem});
+  btn.disabled=false;btn.textContent="Tout actualiser";
+}
 function age(c){
   var n=0;try{n=JSON.parse(st("journal")||"[]").length}catch(e){}
   var m=c?Math.max(0,Math.round((Date.now()-c.t)/60000)):0;
@@ -331,13 +407,14 @@ function age(c){
 }
 
 var tabs=$("tabs");
-LG.forEach(function(l,i){
-  var b=el("button",i===0?"on":"",l[1]);
-  b.onclick=function(){cur=i;[].forEach.call(tabs.children,function(x,j){x.className=j===i?"on":""});load(false)};
+function go(force){return cur<0?loadAll(force):load(force)}
+[["Propositions",-1]].concat(LG.map(function(l,i){return [l[1],i]})).forEach(function(t,pos){
+  var b=el("button",pos===0?"on":"",t[0]);
+  b.onclick=function(){cur=t[1];[].forEach.call(tabs.children,function(x,j){x.className=j===pos?"on":""});go(false)};
   tabs.appendChild(b);
 });
-$("ref").onclick=function(){load(true)};
-load(false);
+$("ref").onclick=function(){go(true)};
+cur=-1;go(false);
 </script>
 </body>
 </html>
