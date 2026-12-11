@@ -23,7 +23,7 @@ a{color:var(--ac)}
 h1{font:600 1.95rem/1.1 ui-serif,"New York",Georgia,serif;letter-spacing:-.01em;margin:4px 0 8px}
 .s{color:var(--mut);font-size:.86rem;line-height:1.4;margin:0 0 12px}
 .nav{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:2px 0 14px}
-.nav a{flex:1;text-align:center;padding:8px 0;border-radius:10px;color:var(--mut);text-decoration:none;font-size:.9rem;font-weight:500}
+.nav a{flex:1;text-align:center;padding:8px 0;min-width:0;border-radius:10px;color:var(--mut);text-decoration:none;font-size:.76rem;font-weight:500}
 .nav a.on{background:var(--card2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
 #tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 8px}
 #tabs::-webkit-scrollbar{display:none}
@@ -81,14 +81,14 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 .d{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--mut)}
 .ok .d{background:var(--ok)}.ko .d{background:var(--ko)}.wa .d{background:var(--wa)}
 .l small{display:block;color:var(--mut)}
-.nav a{display:flex;align-items:center;justify-content:center;gap:6px}
+.nav a{display:flex;align-items:center;justify-content:center;gap:3px}
 svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .bd svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
 </style>
 </head>
 <body>
 <main>
-<nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" data-i="chart">Suivi</a><a href="test.html" class="on" data-i="key">Clés</a><a href="aide.html" data-i="help">Aide</a></nav>
+<nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" data-i="chart">Suivi</a><a href="test.html" class="on" data-i="key">Clés</a><a href="comparaison.html" data-i="chart">Méthodes</a><a href="aide.html" data-i="help">Aide</a></nav>
 <h1>Test des clés</h1>
 <p class="s">Vérifie ce que chaque clé peut lire. Les clés restent sur cet appareil et ne sont envoyées qu’à leur fournisseur.</p>
 <label for="af">API-Football</label><input id="af" type="password" autocomplete="off" autocapitalize="off">
