@@ -84,14 +84,16 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 <label for="af">API-Football</label><input id="af" type="password" autocomplete="off" autocapitalize="off">
 <label for="fd">football-data.org</label><input id="fd" type="password" autocomplete="off" autocapitalize="off">
 <label for="od">The Odds API</label><input id="od" type="password" autocomplete="off" autocapitalize="off">
+<label for="tk">Code d’accès du relais automatique</label><input id="tk" type="password" autocomplete="off" autocapitalize="off">
 <button id="go">Tester les clés</button>
 <p class="s" style="margin-top:10px">Coût du test : 4 requêtes API-Football (sur 100 par jour) et 1 crédit The Odds API.</p>
 <div id="out"></div>
 </main>
 <script>
 var $=function(i){return document.getElementById(i)};
-var ids=["af","fd","od"];
+var ids=["af","fd","od","tk"];
 ids.forEach(function(i){try{$(i).value=localStorage.getItem("k_"+i)||""}catch(e){}});
+try{if(localStorage.getItem("k_tk"))localStorage.setItem("k_tok",localStorage.getItem("k_tk"))}catch(e){}
 
 function card(title){
   var c=document.createElement("div");c.className="card";
@@ -179,12 +181,27 @@ async function testOD(k){
   if(rem!==null&&rem!==undefined)line(c,"ok","Crédits restants",rem);
 }
 
+async function testRelay(k){
+  var c=card("Relais automatique");
+  if(!k){line(c,"wa","Aucun code saisi","Sans lui, l’appli reste en mode local.");return}
+  try{localStorage.setItem("k_tok",k)}catch(e){}
+  var r=await get("https://foot-relais.arcvalentin.workers.dev/api/snapshot",{"X-Token":k});
+  if(!r.json||r.status===0){line(c,"ko","Relais injoignable",r.err||("Code "+r.status));return}
+  if(r.status===401){line(c,"ko","Code refusé","Vérifie le secret APP_TOKEN dans Cloudflare.");return}
+  if(!r.ok){line(c,"ko","Erreur du relais",r.json.error||("Code "+r.status));return}
+  line(c,"ok","Relais connecté",r.json.leagues.length+" compétition(s) analysée(s), journal : "+r.json.journalCount);
+  var t=r.json.tick;
+  if(t)line(c,"ok","Dernier passage automatique",new Date(t.t).toLocaleString("fr-FR")+(t.errAna?" · "+t.errAna:""));
+  else line(c,"wa","Aucun passage automatique pour l’instant","Le premier a lieu dans les 15 minutes.");
+}
+
 $("go").onclick=async function(){
   var b=$("go");b.disabled=true;b.textContent="Test en cours…";$("out").innerHTML="";
   ids.forEach(function(i){try{localStorage.setItem("k_"+i,$(i).value.trim())}catch(e){}});
   await testAF($("af").value.trim());
   await testFD($("fd").value.trim());
   await testOD($("od").value.trim());
+  await testRelay($("tk").value.trim());
   b.disabled=false;b.textContent="Tester à nouveau";
 };
 </script>

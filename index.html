@@ -328,9 +328,66 @@ function render(data,mdl,lg){
   out.appendChild(el("p","s",nb?nb+" pari"+(nb>1?"s proposés":" proposé")+" sur "+evs.length+" matchs.":"NO BET sur les "+evs.length+" matchs : aucune opportunité suffisante."));
   frag.forEach(function(c){out.appendChild(c)});
 }
+
+/* ---------- mode automatique (relais Cloudflare) ---------- */
+async function api(path,method){
+  var r=await fetch(RELAY+path,{method:method||"GET",headers:{"X-Token":st("k_tok")}});
+  var j=await r.json();
+  if(!r.ok)throw new Error(j.error||("code "+r.status));
+  return j;
+}
+function showSnap(S,code){
+  var out=$("out"),props=[],all=[],why={},oldest=Date.now(),rem=null;
+  S.leagues.forEach(function(L){
+    if(code&&L.code!==code)return;
+    if(L.t)oldest=Math.min(oldest,L.t);
+    if(L.rem)rem=L.rem;
+    L.events.forEach(function(x){
+      x.lg=L.name;all.push(x);
+      if(x.d.no){var c=cat(x.d.no);why[c]=(why[c]||0)+1}else props.push(x);
+    });
+  });
+  var byTime=function(a,b){return new Date(a.e.commence_time)-new Date(b.e.commence_time)};
+  var list=(code?all:props).sort(byTime);
+  if(!all.length)out.appendChild(el("p","msg","Aucun match avec cotes dans les 72 prochaines heures. L’analyse automatique tourne chaque matin."));
+  else{
+    out.appendChild(el("p","s",props.length?props.length+" proposition"+(props.length>1?"s":"")+" sur "+all.length+" matchs des 72 prochaines heures.":"NO BET sur les "+all.length+" matchs des 72 prochaines heures : aucune opportunité suffisante."));
+    list.forEach(function(x){out.appendChild(card(x.e,x.a,x.pr,x.d,x.lg,!code))});
+    var ks=Object.keys(why);
+    if(!code&&ks.length){
+      var box=el("div","card");
+      box.appendChild(el("div","hd","Matchs écartés"));
+      box.appendChild(el("div","tg",ks.map(function(k){return why[k]+" × "+k}).join(" · ")+". Ouvre une compétition pour voir le détail de chaque match."));
+      out.appendChild(box);
+    }
+  }
+  age({t:oldest,rem:rem},S.journalCount);
+}
+async function viaWorker(force,lg){
+  var out=$("out"),btn=$("ref"),label=lg?"Actualiser":"Tout actualiser";
+  if(lg&&lg[0]==="EL")return false;
+  btn.disabled=true;btn.textContent="Chargement…";
+  try{
+    var L=lg?[lg]:LG.filter(function(l){return l[0]!=="EL"}),errs=[];
+    if(force)for(var i=0;i<L.length;i++){
+      $("age").textContent="Analyse : "+L[i][1]+" ("+(i+1)+"/"+L.length+")…";
+      try{await api("/api/run?task=analyse&code="+L[i][0],"POST")}catch(e){errs.push(L[i][1]+" : "+e.message)}
+    }
+    var S=await api("/api/snapshot");
+    showSnap(S,lg?lg[0]:null);
+    errs.forEach(function(m){out.appendChild(el("p","msg",m))});
+    btn.disabled=false;btn.textContent=label;return true;
+  }catch(e){
+    btn.disabled=false;btn.textContent=label;
+    out.appendChild(el("p","msg","Relais automatique indisponible ("+e.message+"). Mode local."));
+    return false;
+  }
+}
+
 async function load(force){
   var lg=LG[cur],key=st("k_od"),out=$("out"),btn=$("ref");
   out.innerHTML="";
+  if(st("k_tok")&&await viaWorker(force,lg))return;
   if(!key){var p=el("p","msg","Aucune clé The Odds API enregistrée. ");var l=el("a","","Saisis-la dans Test des clés.");l.href="test.html";p.appendChild(l);out.appendChild(p);$("age").textContent="";return}
   var ck="c2_"+lg[2],cache=null,data=null;
   try{cache=JSON.parse(st(ck)||"null")}catch(e){}
@@ -358,6 +415,7 @@ var HORIZON=72*3600e3;
 async function loadAll(force){
   var out=$("out"),btn=$("ref"),key=st("k_od");
   out.innerHTML="";
+  if(st("k_tok")&&await viaWorker(force,null))return;
   if(!key){var p=el("p","msg","Aucune clé The Odds API enregistrée. ");var l=el("a","","Saisis-la dans Clés.");l.href="test.html";p.appendChild(l);out.appendChild(p);$("age").textContent="";return}
   btn.disabled=true;btn.textContent="Analyse…";
   var props=[],tot=0,why={},errs=[],oldest=Date.now(),rem=null,L=LG.filter(function(l){return l[0]!=="EL"});
@@ -400,10 +458,10 @@ async function loadAll(force){
   age({t:oldest,rem:rem});
   btn.disabled=false;btn.textContent="Tout actualiser";
 }
-function age(c){
-  var n=0;try{n=JSON.parse(st("journal")||"[]").length}catch(e){}
+function age(c,nj){
+  var n=nj;if(n===undefined){n=0;try{n=JSON.parse(st("journal")||"[]").length}catch(e){}}
   var m=c?Math.max(0,Math.round((Date.now()-c.t)/60000)):0;
-  $("age").textContent=(c?"Cotes relevées il y a "+m+" min"+(c.rem?" · "+c.rem+" crédits":""):"")+" · journal : "+n;
+  $("age").textContent=(c?"Analyse il y a "+m+" min"+(c.rem?" · "+c.rem+" crédits":""):"")+" · journal : "+n;
 }
 
 var tabs=$("tabs");

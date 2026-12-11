@@ -84,6 +84,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 <button id="bc">Relever les cotes de clôture (1 crédit)</button>
 <button id="br" class="o">Mettre à jour les résultats</button>
 <button id="bx" class="o">Copier le journal</button>
+<div class="s" id="mode"></div>
 <div id="log"></div>
 <div id="list"></div>
 <p class="s" style="margin-top:20px">La cote de clôture se relève en ouvrant cet écran juste avant le coup d’envoi : après le début du match, Pinnacle retire ses cotes d’avant-match. Les résultats viennent de football-data.org.</p>
@@ -149,7 +150,31 @@ function showList(){
     c.appendChild(b);L.appendChild(c);
   });
 }
-function refresh(){read();showStats();showList()}
+var remote=false;
+async function api(path,method,body){
+  var r=await fetch(RELAY+path,{method:method||"GET",headers:{"X-Token":st("k_tok"),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  var j=await r.json();
+  if(!r.ok)throw new Error(j.error||("code "+r.status));
+  return j;
+}
+function refresh(){if(!remote)read();showStats();showList()}
+async function sync(){
+  if(!st("k_tok")){read();showStats();showList();return}
+  try{
+    var d=await api("/api/journal"),loc=[],ls={};
+    try{loc=JSON.parse(st("journal")||"[]");ls=JSON.parse(st("suivi")||"{}")}catch(e){}
+    var ids={};d.journal.forEach(function(j){ids[j.id]=1});
+    var miss=loc.filter(function(j){return !ids[j.id]});
+    if(miss.length){await api("/api/import","POST",{journal:miss,suivi:ls});d=await api("/api/journal")}
+    J=d.journal;S=d.suivi;remote=true;
+    $("mode").textContent="Mode automatique : le relais relève les clôtures et les résultats sans que tu ouvres l’appli.";
+  }catch(e){remote=false;read();$("mode").textContent="Relais indisponible ("+e.message+") : journal local.";}
+  showStats();showList();
+}
+async function runTask(task,label){
+  try{var r=await api("/api/run?task="+task,"POST");log(label+" : "+JSON.stringify(r));await sync()}
+  catch(e){log("Erreur : "+e.message)}
+}
 
 /* cotes de clôture (Pinnacle seul = 1 crédit par compétition) */
 async function closing(){
@@ -213,10 +238,10 @@ function copy(){
   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){log("Journal copié ("+J.length+" propositions).")},function(){log("Copie refusée par le navigateur.")});
   else log("Copie indisponible sur ce navigateur.");
 }
-$("bc").onclick=async function(){this.disabled=true;await closing();this.disabled=false};
-$("br").onclick=async function(){this.disabled=true;await results();this.disabled=false};
+$("bc").onclick=async function(){this.disabled=true;if(remote)await runTask("close","Clôtures");else await closing();this.disabled=false};
+$("br").onclick=async function(){this.disabled=true;if(remote)await runTask("results","Résultats");else await results();this.disabled=false};
 $("bx").onclick=copy;
-refresh();
+sync();
 </script>
 </body>
 </html>
