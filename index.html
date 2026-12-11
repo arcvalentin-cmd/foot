@@ -413,6 +413,29 @@ function summary(C){
   box.appendChild(sl);
   return box;
 }
+function bookCard(all){
+  var B={};
+  all.forEach(function(x){
+    x.a.books.forEach(function(b){
+      if(FR.indexOf(b.key)<0)return;
+      var r=B[b.name]=B[b.name]||{n:0,mg:0,best:0};
+      r.n++;r.mg+=1/b.o.H+1/b.o.D+1/b.o.A-1;
+    });
+    ["H","D","A"].forEach(function(k){var nm=x.a.best[k].name;if(B[nm])B[nm].best++});
+  });
+  var names=Object.keys(B).sort(function(p,q){return B[p].mg/B[p].n-B[q].mg/B[q].n});
+  if(!names.length)return null;
+  var c=el("div","card"),h=el("div","hd");h.appendChild(el("span","","Bookmakers français"));c.appendChild(h);
+  c.appendChild(el("div","tg","Sur les matchs analysés. La marge est ce que le bookmaker prélève : plus elle est basse, plus les cotes sont généreuses. « Meilleures cotes » compte les fois où il offre la meilleure cote d’une issue."));
+  var hd=el("div","r h");["Bookmaker","Matchs","Marge","Meill."].forEach(function(t){hd.appendChild(el("span","",t))});
+  hd.style.gridTemplateColumns="1.6fr .7fr .8fr .7fr";c.appendChild(hd);
+  names.forEach(function(nm){
+    var r=el("div","r"),n=el("span","");n.appendChild(pas(nm));n.appendChild(document.createTextNode(nm));r.appendChild(n);
+    [String(B[nm].n),f(B[nm].mg/B[nm].n*100,1)+" %",String(B[nm].best)].forEach(function(t){r.appendChild(el("span","",t))});
+    r.style.gridTemplateColumns="1.6fr .7fr .8fr .7fr";c.appendChild(r);
+  });
+  return c;
+}
 function paint(){
   var out=$("out"),C=CTX;out.innerHTML="";if(!C)return;
   var now=Date.now(),code=C.code,all=C.all;
@@ -442,6 +465,7 @@ function paint(){
       box.appendChild(el("div","tg",ks.map(function(k){return why[k]+" × "+k}).join(" · ")+". Ouvre une compétition pour voir le détail de chaque match."));
       out.appendChild(box);
     }
+    if(!code){var bc=bookCard(inWin);if(bc)out.appendChild(bc)}
   }
   (C.errs||[]).forEach(function(m){out.appendChild(el("p","msg",m))});
 }
