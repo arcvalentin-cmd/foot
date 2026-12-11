@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e1116">
 <meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Foot Analyst">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Suivi</title>
 <style>
 :root{--bg:#0e1116;--card:#171d27;--card2:#1e2632;--line:#28313e;--tx:#eef0f3;--mut:#8b95a3;--gold:#f0b954;--ok:#59c995;--ko:#e5766b;--wa:#e0b254;--ac:#7fb0ea;--ln:#28313e}
@@ -74,11 +81,14 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 .d{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--mut)}
 .ok .d{background:var(--ok)}.ko .d{background:var(--ko)}.wa .d{background:var(--wa)}
 .l small{display:block;color:var(--mut)}
+.nav a{display:flex;align-items:center;justify-content:center;gap:6px}
+svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bd svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
 </style>
 </head>
 <body>
 <main>
-<nav class="nav"><a href="index.html">Analyste</a><a href="suivi.html" class="on">Suivi</a><a href="test.html">Clés</a></nav>
+<nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" class="on" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a></nav>
 <h1>Suivi</h1>
 <div class="card" id="stats"></div>
 <button id="bc">Relever les cotes de clôture (1 crédit)</button>
@@ -90,6 +100,10 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 <p class="s" style="margin-top:20px">La cote de clôture se relève en ouvrant cet écran juste avant le coup d’envoi : après le début du match, Pinnacle retire ses cotes d’avant-match. Les résultats viennent de football-data.org.</p>
 </main>
 <script>
+var IC={target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',cross:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+function ico(n){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.innerHTML=IC[n];return s}
+[].forEach.call(document.querySelectorAll("[data-i]"),function(a){a.insertBefore(ico(a.getAttribute("data-i")),a.firstChild)});
+
 var LG=[["FL1","Ligue 1","soccer_france_ligue_one"],["PL","Premier League","soccer_epl"],["PD","Liga","soccer_spain_la_liga"],["SA","Serie A","soccer_italy_serie_a"],["BL1","Bundesliga","soccer_germany_bundesliga"],["CL","Ligue des champions","soccer_uefa_champs_league"],["EL","Europa League","soccer_uefa_europa_league"]];
 var RELAY="https://foot-relais.arcvalentin.workers.dev";
 var KEY={"Domicile":"H","Nul":"D","Extérieur":"A"};
@@ -144,8 +158,8 @@ function showList(){
     var p=el("div","dt",j.pari+" à "+f(j.cote,2)+" ("+j.bookmaker+") · estimé "+f(j.p_finale*100,0)+" % · value "+sg(j.value*100,1)+" %"+(j.modele?" · "+j.modele:" · v1"));
     c.appendChild(p);
     var b=el("div","dt");
-    if(s.res){var w=s.res.k===KEY[j.pari];b.appendChild(el("span","bd "+(w?"w":"l"),(w?"Gagné":"Perdu")+" "+s.res.score))}
-    else b.appendChild(el("span","bd",Date.parse(j.coup)>Date.now()?"À venir":"Résultat à récupérer"));
+    if(s.res){var w=s.res.k===KEY[j.pari],bw=el("span","bd "+(w?"w":"l"));bw.appendChild(ico(w?"check":"cross"));bw.appendChild(document.createTextNode((w?"Gagné":"Perdu")+" "+s.res.score));b.appendChild(bw)}
+    else{var bp=el("span","bd");bp.appendChild(ico("clock"));bp.appendChild(document.createTextNode(Date.parse(j.coup)>Date.now()?"À venir":"Résultat à récupérer"));b.appendChild(bp)}
     if(s.close){var v=j.cote*s.close.p[KEY[j.pari]]-1;b.appendChild(el("span","bd "+(v>=0?"w":"l"),"clôture "+sg(v*100,1)+" %"))}
     c.appendChild(b);L.appendChild(c);
   });
