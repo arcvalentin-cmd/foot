@@ -174,6 +174,15 @@ function pas(name){var p=el("span","pas",name.replace(/[^A-Za-z]/g,"").slice(0,2
 var MY={},LIVE={};
 function liveText(l){return (l.st==="PAUSED"?"Mi-temps":"En cours")+(l.h!=null&&l.a!=null?" · "+l.h+"-"+l.a:"")+(l.min?" · "+l.min+"’":"")}
 
+function agTxt(m){if(m==null)return "inconnue";if(m<1)return "< 1 min";if(m<60)return Math.round(m)+" min";return f(m/60,1)+" h"}
+function freshBox(d){
+  var q=d.fresh;if(!q)return null;
+  var b=el("div","tg","Fraîcheur : "+(q.bk||"cote française")+" "+agTxt(q.fr.age)+" · Pinnacle "+agTxt(q.pin.age)+" · écart entre les deux "+(q.gap==null?"inconnu":agTxt(q.gap))+" (horodatage "+(q.fr.src||"?")+")."+(q.status&&q.status!=="ok"&&q.enabled?" ⚠ "+q.reasons.join(" ; ")+".":""));
+  return b}
+function cmpBox(d){
+  var c=d.cmp;if(!c)return null;var LB={prop:"Proportionnelle",shin:"Shin",power:"Puissance"},t=[];
+  ["prop","shin","power"].forEach(function(m){if(c[m])t.push(LB[m]+" "+pct(c[m].p)+" (value "+(c[m].v>0?"+":"")+f(c[m].v*100,1)+" %)")});
+  return el("div","tg","Retrait de marge, à titre d’information (la méthode proportionnelle décide) : "+t.join(" · ")+".")}
 function ageTag(u){
   var m=Math.max(0,Math.round((Date.now()-Date.parse(u))/60000)),t=m<60?"il y a "+m+" min":(m<1440?"il y a "+Math.round(m/60)+" h":"il y a "+Math.round(m/1440)+" j");
   return el("span","ag "+(m<30?"g":(m<120?"o":"r")),t);
@@ -272,12 +281,14 @@ function card(x,tag){
     an.appendChild(sm2);
     an.appendChild(betBox(e.id+"|"+B.k,B.o));
   }
+  var fb=freshBox(d);if(fb)an.appendChild(fb);
   c.appendChild(an);
   var det=el("div","det");
   if(pr){
     det.appendChild(el("div","tg","Arguments : "+e.home_team+" attaque ×"+f(pr.ah,2)+", défense ×"+f(pr.dh,2)+" ; "+e.away_team+" attaque ×"+f(pr.aa,2)+", défense ×"+f(pr.da,2)+" (1 = moyenne de la ligue ; une défense sous 1 est solide). Buts attendus "+f(pr.l,1)+" - "+f(pr.u,1)+", plus de 2,5 buts "+pct(pr.o25)+", les deux marquent "+pct(pr.bt)+"."));
     det.appendChild(el("div","tg","Mode strict : le pari repose uniquement sur l’écart entre la cote française et la cote juste de Pinnacle (marge retirée). Le modèle ne sert plus à décider : son test sur 7 700 matchs passés montrait qu’il ne bat pas le marché. Risques : la cote française peut avoir changé depuis le relevé ; Pinnacle peut ignorer une info très récente (blessure, composition)."));
   }
+  var cb=cmpBox(d);if(cb)det.appendChild(cb);
   var h=el("div","r h");["Bookmaker","1","N","2","Maj."].forEach(function(t){h.appendChild(el("span","",t))});det.appendChild(h);
   a.books.forEach(function(b){
     var r=el("div","r"),n=el("span","");n.appendChild(pas(b.name));n.appendChild(document.createTextNode(b.name+(b.key==="pinnacle"?" (réf.)":(FR.indexOf(b.key)>-1?"":" *"))));
