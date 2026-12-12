@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Diagnostic de détection</title>
+<style>
+:root{--bg:#0e1116;--card:#171d27;--card2:#1e2632;--line:#28313e;--tx:#eef0f3;--mut:#8b95a3;--gold:#f0b954;--ok:#59c995;--ko:#e5766b;--wa:#e0b254;--ac:#7fb0ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0e1116;color-scheme:dark}
+body{margin:0;color:var(--tx);background:radial-gradient(120% 55% at 50% -8%,#1c2535 0%,var(--bg) 62%) no-repeat,var(--bg);min-height:100vh;font:16px/1.4 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+main{max-width:620px;margin:0 auto}
+a{color:var(--ac)}
+h1{font:600 1.9rem/1.1 ui-serif,Georgia,serif;margin:4px 0 8px}
+.s{color:var(--mut);font-size:.86rem;line-height:1.4;margin:0 0 12px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.card h2{font-size:1.02rem;margin:0 0 4px}
+.tag{display:inline-block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-bottom:6px}
+.tag.sim{color:var(--wa);border-color:rgba(224,178,84,.5)}
+.tag.real{color:var(--ok);border-color:rgba(89,201,149,.5)}
+.tbl{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}
+.tbl th{color:var(--mut);font-weight:500;text-align:right;padding:4px 3px;border-bottom:1px solid var(--line)}
+.tbl td{text-align:right;padding:5px 3px;border-top:1px solid rgba(255,255,255,.04)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.pos{color:var(--ok)}.neg{color:var(--ko)}.mu{color:var(--mut)}
+.note{color:var(--mut);font-size:.78rem;line-height:1.4;margin:6px 0}
+button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--tx);color:var(--bg);font-size:.95rem;font-weight:600}
+button:disabled{opacity:.5}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--line)}
+#log{color:var(--mut);font-size:.84rem;margin-top:8px;white-space:pre-wrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:.88rem}
+.row input[type=number],.row select{width:110px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
+h3{font-size:.9rem;margin:14px 0 2px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.82rem;font-weight:600;border:1px solid var(--line)}
+.badge.nc{color:var(--mut)}.badge.fav{color:var(--wa);border-color:rgba(224,178,84,.6)}.badge.ok{color:var(--ok);border-color:rgba(89,201,149,.6)}.badge.def{color:var(--ko);border-color:rgba(229,118,107,.6)}
+.big{font:600 1.7rem/1.15 ui-serif,Georgia,serif;margin:6px 0}
+ul.rs{margin:6px 0 0 18px;padding:0;color:var(--mut);font-size:.82rem}
+details{margin-top:8px}summary{color:var(--ac);font-size:.84rem}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;padding:3px 0;border-top:1px solid rgba(255,255,255,.04)}
+.sm{font-size:.74rem}
+.nav{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:2px 0 14px}
+.nav a{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;text-align:center;padding:8px 0;min-width:0;border-radius:10px;color:var(--mut);text-decoration:none;font-size:.76rem;font-weight:500}
+.nav a.on{background:var(--card2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+</head>
+<body>
+<main>
+<nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a><a href="comparaison.html" class="on" data-i="chart">Méthodes</a><a href="aide.html" data-i="help">Aide</a></nav>
+<h1>Diagnostic de détection</h1>
+<p class="s">Pourquoi le moteur ne propose rien ? Cette page regarde les cotes actuelles, mesure à quelle distance du seuil elles se trouvent et vérifie que le détecteur réagit bien. Lecture seule : rien n’est modifié, aucun crédit n’est consommé.</p>
+<button id="go">Analyser</button>
+<div id="log" class="s"></div>
+<div id="out"></div>
+<p class="s" style="margin-top:18px">Rappel : jouer comporte des risques. Joueurs Info Service : 09 74 75 13 13 (appel non surtaxé).</p>
+</main>
+<script>
+var RELAY="https://foot-relais.arcvalentin.workers.dev";
+var LIB=(function(){
+// Fonctions pures : retrait de marge, fraîcheur des cotes, évaluation des variantes.
+// Aucune dépendance au Worker : testable seule (voir tests.mjs).
+
+const KS = ["H","D","A"];
+const METHODS = ["prop","shin","power"];
+const METHOD_LABEL = {prop:"Proportionnelle",shin:"Shin",power:"Puissance"};
+
+const DEFAULT_CFG = {
+  method: "prop",          // méthode utilisée en production
+  thr: 0.02,               // value minimale
+  minOdds: 1.3, maxOdds: 8,
+  minP: 0.2,               // probabilité minimale de l'issue selon Pinnacle
+  fresh: {
+    enabled: true,
+    maxAgeFr: 180,         // minutes : âge maximal de la cote française
+    maxAgePin: 180,        // minutes : âge maximal de la cote Pinnacle
+    maxGap: 60,            // minutes : écart maximal entre les deux horodatages
+    allowUnknown: false,   // fraîcheur inconnue = refus
+    maxFuture: 5           // minutes : tolérance d'horloge pour un horodatage dans le futur
+  }
+};
+
+/* ---------- configuration ---------- */
+function num(v,def,min,max){ const x = Number(v); return Number.isFinite(x) && x >= min && x <= max ? x : def; }
+function mergeCfg(c){
+  c = c || {}; const d = DEFAULT_CFG, f = c.fresh || {};
+  return {
+    method: METHODS.indexOf(c.method) > -1 ? c.method : d.method,
+    thr: num(c.thr,d.thr,0,0.5),
+    minOdds: num(c.minOdds,d.minOdds,1.01,100), maxOdds: num(c.maxOdds,d.maxOdds,1.01,1000),
+    minP: num(c.minP,d.minP,0,0.9),
+    fresh: {
+      enabled: typeof f.enabled === "boolean" ? f.enabled : d.fresh.enabled,
+      maxAgeFr: num(f.maxAgeFr,d.fresh.maxAgeFr,1,100000),
+      maxAgePin: num(f.maxAgePin,d.fresh.maxAgePin,1,100000),
+      maxGap: num(f.maxGap,d.fresh.maxGap,1,100000),
+      allowUnknown: typeof f.allowUnknown === "boolean" ? f.allowUnknown : d.fresh.allowUnknown,
+      maxFuture: num(f.maxFuture,d.fresh.maxFuture,0,1440)
+    }
+  };
+}
+
+/* ---------- retrait de marge (marché 1N2) ---------- */
+// odds = {H,D,A} (cotes décimales). Renvoie {ok,method,p,margin,iters,resid,param,warn[]} ou {ok:false,reason}.
+function devig(odds, method){
+  method = method || "prop";
+  if (METHODS.indexOf(method) < 0) return {ok:false,reason:"méthode inconnue : " + method};
+  if (!odds || typeof odds !== "object") return {ok:false,reason:"cotes absentes"};
+  const q = {};
+  for (const k of KS) {
+    const o = odds[k];
+    if (typeof o !== "number" || !Number.isFinite(o)) return {ok:false,reason:"cote invalide (" + k + ")"};
+    if (o <= 1) return {ok:false,reason:"cote ≤ 1 (" + k + ")"};
+    if (o > 1000) return {ok:false,reason:"cote aberrante (" + k + ")"};
+    q[k] = 1 / o;
+  }
+  const s = q.H + q.D + q.A, margin = s - 1;
+  if (margin < -1e-9) return {ok:false,reason:"somme des probabilités implicites < 100 % (cotes incohérentes)"};
+  if (margin > 0.5) return {ok:false,reason:"marge anormale (" + (margin*100).toFixed(1) + " %)"};
+  const out = {ok:true,method,margin,iters:0,resid:0,param:null,warn:[]};
+  if (Math.abs(margin) <= 1e-9) { out.p = {H:q.H,D:q.D,A:q.A}; out.warn.push("marge nulle : aucune correction"); return out; }
+
+  let p = null;
+  if (method === "prop") {
+    p = {H:q.H/s,D:q.D/s,A:q.A/s};
+  } else if (method === "power") {
+    // trouver k > 1 tel que somme(q^k) = 1 ; f décroît avec k
+    const f = k => q.H**k + q.D**k + q.A**k - 1;
+    let lo = 1, hi = 2, n = 0;
+    while (f(hi) > 0 && n++ < 60) { lo = hi; hi *= 2; }
+    if (f(hi) > 0) return {ok:false,reason:"puissance : pas de racine trouvée"};
+    for (let i = 0; i < 300; i++) {
+      out.iters++; const mid = (lo + hi) / 2, v = f(mid);
+      if (v > 0) lo = mid; else hi = mid;
+      if (Math.abs(v) < 1e-15 || hi - lo < 1e-15) break;
+    }
+    const k = (lo + hi) / 2; out.param = k;
+    p = {H:q.H**k,D:q.D**k,A:q.A**k};
+  } else {
+    // Shin : p_i(z) = (sqrt(z² + 4(1−z) q_i² / s) − z) / (2(1−z)) ; trouver z ∈ [0,1) tel que somme(p) = 1
+    const P = (z,k) => (Math.sqrt(z*z + 4*(1-z)*q[k]*q[k]/s) - z) / (2*(1-z));
+    const g = z => P(z,"H") + P(z,"D") + P(z,"A") - 1;
+    let lo = 0, hi = 1 - 1e-9;
+    if (!(g(lo) > 0) || !(g(hi) < 0)) return {ok:false,reason:"Shin : pas de racine encadrée"};
+    for (let i = 0; i < 300; i++) {
+      out.iters++; const mid = (lo + hi) / 2, v = g(mid);
+      if (v > 0) lo = mid; else hi = mid;
+      if (Math.abs(v) < 1e-15 || hi - lo < 1e-15) break;
+    }
+    const z = (lo + hi) / 2; out.param = z;
+    p = {H:P(z,"H"),D:P(z,"D"),A:P(z,"A")};
+  }
+  const sum = p.H + p.D + p.A; out.resid = Math.abs(sum - 1);
+  if (!(out.resid < 1e-9)) return {ok:false,reason:"non convergé (résidu " + out.resid.toExponential(1) + ")"};
+  for (const k of KS) if (!(p[k] > 0 && p[k] < 1)) return {ok:false,reason:"probabilité hors de ]0 ; 1["};
+  // l'ordre des issues doit être conservé
+  for (const a of KS) for (const b of KS) if (q[a] > q[b] + 1e-12 && !(p[a] > p[b] - 1e-12)) return {ok:false,reason:"ordre des issues non conservé"};
+  out.p = p; return out;
+}
+
+/* ---------- fraîcheur ---------- */
+function parseTs(x){ if (x == null || x === "") return null; const t = typeof x === "number" ? x : Date.parse(x); return Number.isFinite(t) ? t : null; }
+// Horodatage « réel » d'une cote : celui du marché si fourni, sinon celui du bookmaker.
+function tsOf(book){
+  const m = parseTs(book && book.um), b = parseTs(book && book.ub);
+  if (m != null) return {ts:m,src:"marché"};
+  if (b != null) return {ts:b,src:"bookmaker"};
+  return {ts:null,src:null};
+}
+// Contrôle de fraîcheur d'une paire (Pinnacle, bookmaker français) à l'instant de collecte « now ».
+function checkFresh(now, pin, fr, cfg){
+  const F = (cfg && cfg.fresh) || DEFAULT_CFG.fresh, reasons = [];
+  const age = ts => ts == null ? null : (now - ts) / 60000;
+  const out = {enabled:F.enabled,pin:{ts:pin.ts,src:pin.src,age:age(pin.ts)},fr:{ts:fr.ts,src:fr.src,age:age(fr.ts)},gap:null,ok:true,status:"ok",reasons};
+  if (pin.ts != null && fr.ts != null) out.gap = Math.abs(pin.ts - fr.ts) / 60000;
+  if (!F.enabled) { out.status = "off"; return out; }
+  const bad = (st,msg) => { out.ok = false; if (out.status === "ok") out.status = st; reasons.push(msg); };
+  if (pin.ts == null) { if (!F.allowUnknown) bad("unknown_pin","fraîcheur de Pinnacle inconnue"); }
+  else if (out.pin.age < -F.maxFuture) bad("invalid","horodatage de Pinnacle dans le futur");
+  else if (out.pin.age > F.maxAgePin) bad("stale_pin","cote Pinnacle trop ancienne");
+  if (fr.ts == null) { if (!F.allowUnknown) bad("unknown_fr","fraîcheur de la cote française inconnue"); }
+  else if (out.fr.age < -F.maxFuture) bad("invalid","horodatage de la cote française dans le futur");
+  else if (out.fr.age > F.maxAgeFr) bad("stale_fr","cote française trop ancienne");
+  if (out.gap != null && out.gap > F.maxGap) bad("gap","écart trop grand entre les deux sources");
+  return out;
+}
+function fmtAge(m){
+  if (m == null) return "inconnu";
+  if (m < 1) return "à l’instant";
+  if (m < 90) return Math.round(m) + " min";
+  if (m < 2880) return Math.round(m/6)/10 + " h";
+  return Math.round(m/144)/10 + " j";
+}
+
+/* ---------- évaluation ---------- */
+// a = {books:[{key,name,o,um,ub,upd}], play:[…bookmakers français…]}
+function evaluate(a, cfg, now){
+  cfg = mergeCfg(cfg);
+  const pinBook = (a.books || []).filter(b => b.key === "pinnacle")[0];
+  if (!pinBook) return {ok:false,reason:"Pas de cote Pinnacle de référence pour ce match."};
+  const pin = tsOf(pinBook), ev = {ok:true,cfg,pinBook,pin,methods:{},issues:{}};
+  METHODS.forEach(m => { ev.methods[m] = devig(pinBook.o,m); });
+  KS.forEach(k => {
+    let bestAll = null, bestFresh = null;
+    (a.play || []).forEach(b => {
+      const o = b.o && b.o[k]; if (typeof o !== "number" || !(o > 1)) return;
+      const c = checkFresh(now,pin,tsOf(b),cfg), it = {book:b,o,fresh:c};
+      if (!bestAll || o > bestAll.o) bestAll = it;
+      if (c.ok && (!bestFresh || o > bestFresh.o)) bestFresh = it;
+    });
+    ev.issues[k] = {bestAll,bestFresh};
+  });
+  return ev;
+}
+// Meilleure issue pour (méthode, avec/sans filtre de fraîcheur). Renvoie null s'il n'y a rien à proposer.
+function pick(ev, method, fresh){
+  if (!ev.ok) return null;
+  const dv = ev.methods[method], cfg = ev.cfg; if (!dv || !dv.ok) return null;
+  let best = null;
+  KS.forEach(k => {
+    const p = dv.p[k]; if (p < cfg.minP) return;
+    const it = fresh ? ev.issues[k].bestFresh : ev.issues[k].bestAll; if (!it) return;
+    const v = p * it.o - 1;
+    if (!best || v > best.v) best = {k,o:it.o,v,p,item:it};
+  });
+  if (!best) return null;
+  if (best.v < cfg.thr || best.o < cfg.minOdds || best.o > cfg.maxOdds) return null;
+  return best;
+}
+// Meilleure valeur observée, même sous le seuil (pour expliquer un NO BET).
+function bestValue(ev, method, fresh){
+  const dv = ev.methods[method]; if (!dv || !dv.ok) return null;
+  let best = null;
+  KS.forEach(k => {
+    if (dv.p[k] < ev.cfg.minP) return;
+    const it = fresh ? ev.issues[k].bestFresh : ev.issues[k].bestAll; if (!it) return;
+    const v = dv.p[k] * it.o - 1;
+    if (!best || v > best.v) best = {k,o:it.o,v,p:dv.p[k],item:it};
+  });
+  return best;
+}
+const VARIANTS = [];
+METHODS.forEach(m => [false,true].forEach(f => VARIANTS.push({id:m + "|" + (f ? "fresh" : "nofresh"),method:m,fresh:f})));
+
+return {devig:devig,evaluate:evaluate,pick:pick,mergeCfg:mergeCfg};
+})();
+var $=function(i){return document.getElementById(i)};
+function f(n,d){return n==null||isNaN(n)?"–":n.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−")}
+function sg(x,d){return x==null||isNaN(x)?"–":(x>0?"+":"")+f(x,d)}
+function pc(x,d){return x==null?"–":sg(x*100,d==null?1:d)+" %"}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function st(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+async function api(path){var r=await fetch(RELAY+path,{headers:{"X-Token":st("k_tok")}});if(!r.ok)throw new Error("relais "+r.status);return r.json()}
+function tbl(head,rows){var t=el("table","tbl"),h=el("tr");head.forEach(function(x){h.appendChild(el("th","",x))});t.appendChild(h);rows.forEach(function(r){var tr=el("tr");r.forEach(function(c){tr.appendChild(el("td","",c))});t.appendChild(tr)});return t}
+function card(tag,title,note){var c=el("div","card");c.appendChild(el("span","tag "+(tag[1]||""),tag[0]));c.appendChild(el("h2","",title));if(note)c.appendChild(el("div","note",note));$("out").appendChild(c);return c}
+function kv(c,a,b){var d=el("div","kv");d.appendChild(el("span","",a));d.appendChild(el("b","",b));c.appendChild(d)}
+var KS=["H","D","A"],LAB={H:"Domicile",D:"Nul",A:"Extérieur"},THR=0.02;
+function ageTxt(ms){var m=Math.round(ms/60000);return m<60?m+" min":f(m/60,1)+" h"}
+
+async function run(){
+  $("out").innerHTML="";$("log").textContent="Chargement…";
+  var SN;try{SN=await api("/api/snapshot")}catch(e){$("log").textContent="Erreur : "+e.message+" (code du relais dans l’écran Clés ?)";return}
+  var L=(SN.leagues||[]).filter(function(l){return l.events&&l.events.length});
+  /* issues = une ligne par (match, issue) avec Pinnacle disponible */
+  var rows=[],noPin=0,nMatch=0,frCount=0,books={};
+  L.forEach(function(l){l.events.forEach(function(x){
+    var a=x.a;if(!a)return;nMatch++;
+    var pin=(a.books||[]).filter(function(b){return b.key==="pinnacle"})[0];
+    frCount+=(a.play||[]).length;
+    (a.play||[]).forEach(function(b){var o=b.o,s=1/o.H+1/o.D+1/o.A-1;var q=books[b.name]||(books[b.name]={n:0,marge:0,best:0,gap:0,ng:0});q.n++;q.marge+=s});
+    if(!pin){noPin++;return}
+    var dv=LIB.devig(pin.o,"prop");if(!dv.ok){noPin++;return}
+    var pm=1/pin.o.H+1/pin.o.D+1/pin.o.A-1;
+    KS.forEach(function(k){
+      var best=null;(a.play||[]).forEach(function(b){if(!best||b.o[k]>best.o)best={o:b.o[k],name:b.name,upd:b.upd}});
+      if(!best)return;
+      (a.play||[]).forEach(function(b){var q=books[b.name];q.gap+=dv.p[k]*b.o[k]-1;q.ng++});
+      books[best.name].best++;
+      rows.push({lg:l.name,match:x.e.home_team+" – "+x.e.away_team,k:k,p:dv.p[k],fair:1/dv.p[k],o:best.o,bk:best.name,v:dv.p[k]*best.o-1,pm:pm,t:l.t,a:a,e:x.e,upd:best.upd})});
+  })});
+  var c0=card(["Couverture","real"],"Ce que le moteur regarde");
+  kv(c0,"Championnats avec des matchs analysés",String(L.length));
+  kv(c0,"Matchs analysés (72 h)",String(nMatch));
+  kv(c0,"… dont sans cote Pinnacle exploitable",String(noPin));
+  kv(c0,"Issues comparées (domicile / nul / extérieur)",String(rows.length));
+  kv(c0,"Bookmakers français par match (moyenne)",nMatch?f(frCount/nMatch,1):"–");
+  kv(c0,"Marchés analysés","1N2 seulement");
+  L.forEach(function(l){kv(c0,l.name+" : photo des cotes",l.t?"il y a "+ageTxt(Date.now()-l.t):"–")});
+  c0.appendChild(el("div","note","Le moteur ne regarde donc qu’un marché (1N2). Plus/moins de buts, les deux équipes marquent et handicap ne sont pas encore analysés. Chaque championnat est photographié seulement quelques fois par jour (budget de 500 crédits par mois) : une cote française en retard qui se corrige en une heure peut passer entre deux photos."));
+  if(!rows.length){$("log").textContent="Aucune issue à analyser pour l’instant.";return}
+
+  /* distribution */
+  var B=[[-1,-0.10,"< −10 %"],[-0.10,-0.06,"−10 à −6 %"],[-0.06,-0.04,"−6 à −4 %"],[-0.04,-0.02,"−4 à −2 %"],[-0.02,0,"−2 à 0 %"],[0,0.01,"0 à +1 %"],[0.01,0.02,"+1 à +2 %"],[0.02,9,"≥ +2 % (proposable)"]];
+  var c1=card(["Photo actuelle","real"],"À quelle distance de la cote juste ?","Pour chaque issue : meilleure cote française par rapport à la cote juste de Pinnacle (marge retirée). Il faut au moins +2 % pour qu’un pari soit proposé.");
+  c1.appendChild(tbl(["Écart","Issues","Part"],B.map(function(b){var n=rows.filter(function(r){return r.v>=b[0]&&r.v<b[1]}).length;return [b[2],String(n),f(n/rows.length*100,0)+" %"]})));
+  var mx=rows.slice().sort(function(a,b){return b.v-a.v});
+  kv(c1,"Meilleure value observée",pc(mx[0].v)+" ("+mx[0].match+", "+LABs(mx[0].k)+")");
+  kv(c1,"Issues à ≥ 0 % / ≥ 1 % / ≥ 2 %",rows.filter(function(r){return r.v>=0}).length+" / "+rows.filter(function(r){return r.v>=0.01}).length+" / "+rows.filter(function(r){return r.v>=THR}).length);
+  c1.appendChild(el("h3","","Les 8 issues les plus proches du seuil"));
+  c1.appendChild(tbl(["Match","Issue","Cote / juste","Écart"],mx.slice(0,8).map(function(r){return [r.match+" ("+r.bk+")",LABs(r.k),f(r.o,2)+" / "+f(r.fair,2),pc(r.v)]})));
+  function LABs(k){return LAB[k]}
+
+  /* marges */
+  var pmoy=rows.reduce(function(s,r){return s+r.pm},0)/rows.length;
+  var c2=card(["Photo actuelle","real"],"Pourquoi les cotes françaises sont rarement au-dessus","La marge du bookmaker est ce qu’il garde sur chaque pari. Plus elle est élevée, plus ses cotes sont basses par rapport à la vraie probabilité.");
+  var bn=Object.keys(books).sort();
+  c2.appendChild(tbl(["Bookmaker","Marge moyenne","Meilleure cote","Écart moyen vs cote juste"],[["Pinnacle (référence)",pc(pmoy,1).replace("+",""),"–","0 %"]].concat(bn.map(function(n){var q=books[n];return [n,pc(q.marge/q.n,1).replace("+",""),q.best+" fois",pc(q.gap/q.ng)]}))));
+  c2.appendChild(el("div","note","Un bookmaker dont la marge est de 6 à 10 % ne peut dépasser la cote juste de Pinnacle que lorsque sa cote est en retard sur le marché. Ces moments existent mais sont brefs et rares."));
+
+  /* contrôle de détection */
+  var c3=card(["Test synthétique","sim"],"Le détecteur voit-il une opportunité quand il y en a une ?","Test fabriqué, pas un résultat réel : on prend une issue réelle et on fixe artificiellement sa meilleure cote française pour obtenir une value donnée (de −2 % à +5 %). On vérifie que la règle de production (méthode proportionnelle, seuil 2 %) déclenche bien une proposition au bon moment.");
+  var cand=mx.filter(function(r){return r.p>=0.2&&r.o>=1.3&&r.o<=8})[0]||mx[0],tgt=cand,cfg=LIB.mergeCfg({fresh:{enabled:false}}),res=[];
+  [-0.02,0,0.01,0.019,0.02,0.03,0.05].forEach(function(v){
+    var o2=(1+v)/tgt.p,a2=JSON.parse(JSON.stringify(tgt.a));
+    a2.play.forEach(function(b){if(b.name===tgt.bk)b.o[tgt.k]=o2});
+    var ev=LIB.evaluate(a2,cfg,tgt.t),pk=LIB.pick(ev,"prop",false);
+    res.push(["Value artificielle "+pc(v),f(o2,2),pk?"Proposition ("+LAB[pk.k]+")":"NO BET"])});
+  c3.appendChild(tbl(["Cas testé","Cote","Décision attendue : proposition à partir de +2 %"],res));
+  c3.appendChild(el("div","note","Issue testée : "+tgt.match+", « "+LAB[tgt.k]+" » ("+tgt.bk+"). La décision doit basculer en proposition à +2 % exactement ; une issue dont la probabilité est inférieure à 20 % ou la cote hors de 1,30–8 n’est jamais proposée, c’est la règle stricte. Ces valeurs fictives ne sont enregistrées nulle part."));
+
+  /* historique des analyses */
+  var c4=card(["Depuis le début du suivi","real"],"Sur tout l’historique des analyses : a-t-on déjà dépassé le seuil ?","On relit les cotes enregistrées à chaque analyse (Pinnacle et meilleure cote française) pour chaque match suivi. Cela montre si une opportunité est apparue à un moment, même si elle n’a pas été proposée.");
+  var seen=0,hit=0,peak=[],nPts=0;
+  for(var i=0;i<L.length;i++){
+    var H;try{H=await api("/api/history?code="+L[i].code)}catch(e){continue}
+    Object.keys(H).forEach(function(id){var h=H[id].h||[],mxv=null,mxk=null;
+      h.forEach(function(pt){if(!pt.p||!pt.b)return;nPts++;KS.forEach(function(k){if(!pt.p[k]||!pt.b[k])return;var v=pt.p[k]*pt.b[k]-1;if(mxv==null||v>mxv){mxv=v;mxk=k}})});
+      if(mxv!=null){seen++;if(mxv>=THR)hit++;peak.push(mxv)}})}
+  kv(c4,"Matchs avec historique",String(seen));kv(c4,"Points d’analyse relus",String(nPts));
+  kv(c4,"Matchs ayant atteint +2 % à au moins une analyse",hit+" ("+(seen?f(hit/seen*100,0):"–")+" %)");
+  if(peak.length){peak.sort(function(a,b){return a-b});kv(c4,"Value maximale atteinte : médiane / meilleure",pc(peak[peak.length>>1])+" / "+pc(peak[peak.length-1]))}
+  c4.appendChild(el("div","note","L’historique garde chaque photo prise lors d’une analyse : il ne contient pas les mouvements entre deux photos. Les matchs déjà joués sont conservés quelques jours."));
+  $("log").textContent="Terminé ("+new Date().toLocaleTimeString("fr-FR")+"). Aucune donnée modifiée.";
+}
+$("go").onclick=async function(){var b=this;b.disabled=true;try{await run()}catch(e){$("log").textContent="Erreur : "+e.message;console.error(e)}b.disabled=false};
+
+</script>
+<script>
+var IC={help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'};
+function ico(n){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.innerHTML=IC[n];return s}
+[].forEach.call(document.querySelectorAll("[data-i]"),function(a){a.insertBefore(ico(a.getAttribute("data-i")),a.firstChild)});
+</script>
+</body>
+</html>
