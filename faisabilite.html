@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Faisabilité plus/moins 2,5 buts</title>
+<style>
+:root{--bg:#0e1116;--card:#171d27;--card2:#1e2632;--line:#28313e;--tx:#eef0f3;--mut:#8b95a3;--gold:#f0b954;--ok:#59c995;--ko:#e5766b;--wa:#e0b254;--ac:#7fb0ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0e1116;color-scheme:dark}
+body{margin:0;color:var(--tx);background:radial-gradient(120% 55% at 50% -8%,#1c2535 0%,var(--bg) 62%) no-repeat,var(--bg);min-height:100vh;font:16px/1.4 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+main{max-width:620px;margin:0 auto}
+a{color:var(--ac)}
+h1{font:600 1.9rem/1.1 ui-serif,Georgia,serif;margin:4px 0 8px}
+.s{color:var(--mut);font-size:.86rem;line-height:1.4;margin:0 0 12px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.card h2{font-size:1.02rem;margin:0 0 4px}
+.tag{display:inline-block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-bottom:6px}
+.tag.sim{color:var(--wa);border-color:rgba(224,178,84,.5)}
+.tag.real{color:var(--ok);border-color:rgba(89,201,149,.5)}
+.tbl{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}
+.tbl th{color:var(--mut);font-weight:500;text-align:right;padding:4px 3px;border-bottom:1px solid var(--line)}
+.tbl td{text-align:right;padding:5px 3px;border-top:1px solid rgba(255,255,255,.04)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.pos{color:var(--ok)}.neg{color:var(--ko)}.mu{color:var(--mut)}
+.note{color:var(--mut);font-size:.78rem;line-height:1.4;margin:6px 0}
+button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--tx);color:var(--bg);font-size:.95rem;font-weight:600}
+button:disabled{opacity:.5}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--line)}
+#log{color:var(--mut);font-size:.84rem;margin-top:8px;white-space:pre-wrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:.88rem}
+.row input[type=number],.row select{width:110px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
+h3{font-size:.9rem;margin:14px 0 2px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.82rem;font-weight:600;border:1px solid var(--line)}
+.badge.nc{color:var(--mut)}.badge.fav{color:var(--wa);border-color:rgba(224,178,84,.6)}.badge.ok{color:var(--ok);border-color:rgba(89,201,149,.6)}.badge.def{color:var(--ko);border-color:rgba(229,118,107,.6)}
+.big{font:600 1.7rem/1.15 ui-serif,Georgia,serif;margin:6px 0}
+ul.rs{margin:6px 0 0 18px;padding:0;color:var(--mut);font-size:.82rem}
+details{margin-top:8px}summary{color:var(--ac);font-size:.84rem}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;padding:3px 0;border-top:1px solid rgba(255,255,255,.04)}
+.sm{font-size:.74rem}
+.card{overflow-x:auto}
+.nav{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:2px 0 14px}
+.nav a{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;text-align:center;padding:8px 0;min-width:0;border-radius:10px;color:var(--mut);text-decoration:none;font-size:.76rem;font-weight:500}
+.nav a.on{background:var(--card2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+</head>
+<body>
+<main>
+<nav class="nav"><a href="index.html" data-i="target">Analyste</a><a href="suivi.html" data-i="chart">Suivi</a><a href="test.html" data-i="key">Clés</a><a href="comparaison.html" class="on" data-i="chart">Méthodes</a><a href="aide.html" data-i="help">Aide</a></nav>
+<h1>Faisabilité : plus/moins 2,5 buts</h1>
+<p class="s">Étude <b>historique</b> pour savoir si le marché plus/moins 2,5 buts offre plus d’écarts exploitables que le 1N2, <b>avant</b> de dépenser des crédits. Elle lit des fichiers publics via ton relais : aucun crédit The Odds API consommé, ni moteur, ni journal, ni seuil modifié. Ce sont des <b>simulations sur le passé</b>, pas des résultats réels de ton suivi.</p>
+<button id="go">Lancer l’étude</button>
+<div id="log" class="s"></div>
+<div id="out"></div>
+<p class="s" style="margin-top:18px">Rappel : jouer comporte des risques. Joueurs Info Service : 09 74 75 13 13 (appel non surtaxé).</p>
+</main>
+<script>
+var RELAY="https://foot-relais.arcvalentin.workers.dev";
+var ST=(function(){
+// Statistiques de validation. Fonctions pures, sans dépendance, en LECTURE SEULE sur les données :
+// elles ne touchent jamais au journal ni aux décisions de production.
+// Testées dans tests-stats.mjs ; recopiées telles quelles dans validation.html.
+//
+// Unité d'analyse : une proposition (un match, une issue). Grappe (« journée indépendante ») :
+// la date UTC du coup d'envoi. Les paris d'une même journée partagent la forme des équipes, la
+// météo du marché, etc. : on rééchantillonne donc des journées entières, jamais des paris isolés.
+
+/* ---------- protocole GELÉ le 2026-12-12, avant tout examen de résultats réels ---------- */
+const gelerProfond = o => { Object.values(o).forEach(v => { if (v && typeof v === "object") gelerProfond(v); }); return Object.freeze(o); };
+const PROTOCOLE = gelerProfond({
+  gele_le: "2026-12-12",
+  note: "Ces règles sont fixées avant d'avoir regardé le moindre résultat réel. On ne les ajuste pas après coup ; toute modification doit être datée et justifiée à part.",
+  unite: "une proposition = un match, une issue ; grappe = jour UTC du coup d'envoi",
+  ic: {niveau: 0.95, methode: "bootstrap par grappes (journées), percentiles", B: 10000, graine: 20261212},
+  test: {nom: "randomisation par inversion de signe des grappes", B: 20000, exact_si_grappes_max: 14, bilateral: true},
+  exploratoire: {
+    n_min: 300, jours_min: 60, demi_largeur_clv_max: 0.015,
+    precision: "300 propositions est un minimum exploratoire, jamais une preuve : il faut aussi ≥ 60 journées indépendantes et un intervalle de confiance de CLV dont la demi-largeur est ≤ 1,5 point."
+  },
+  critere_principal: "CLV moyenne (prix obtenu face à la clôture Pinnacle, marge retirée proportionnellement) de la variante de production",
+  famille_multiple: {variantes: 6, correction: "Holm (contrôle du risque d'erreur global à 5 %)", exploratoire: "sous-groupes par bookmaker et par championnat : Benjamini-Hochberg, étiquetés exploratoires"},
+  blocs_temporels: {k: 3, regle: "3 blocs chronologiques d'effectif de journées égal, sans couper une journée", exigence: "CLV moyenne > 0 dans au moins 2 blocs sur 3 et aucun bloc dont l'intervalle de confiance est entièrement < 0"},
+  calibration: {
+    bornes_pente: [0.7, 1.3], bornes_ordonnee: [-0.25, 0.25],
+    largeur_max_pente: 0.6, largeur_max_ordonnee: 0.5,
+    regle: "Acceptable seulement si l'intervalle de confiance de la pente est INCLUS dans les bornes ET celui de l'ordonnée à l'origine aussi, ET si les intervalles sont assez étroits. Sinon : « imprécis » (pas de conclusion). Un intervalle simplement « contenant 1 » ne suffit pas.",
+    bins: [0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1]
+  },
+  robustesse: [
+    "seuil de value relevé à 2,5 % (le seuil ne peut pas être abaissé sous 2 % : les candidates en dessous ne sont pas enregistrées)",
+    "retrait du décile des cotes les plus hautes",
+    "exclusion des cotes françaises vieilles de plus de 60 min au moment de la collecte",
+    "marge retirée par Shin et par la méthode puissance pour la référence de clôture"
+  ],
+  roi: "affiché avec intervalle de confiance, jamais utilisé comme critère de validation",
+  biais_meilleure_cote: {
+    ecarts: [0.02, 0.05],
+    regle: "Écart relatif entre la meilleure cote française et la deuxième meilleure : <2 %, 2 à 5 %, ≥5 %. Hypothèse à tester : plus l'écart est grand, plus la meilleure cote est probablement une cote en retard (CLV plus faible, disparition avant la clôture).",
+    cote_en_retard: "âge de la meilleure cote ≥ âge médian des autres cotes françaises + 30 min"
+  },
+  clv_scindee: {
+    prix: "qualité du prix : cote prise × probabilité de clôture Pinnacle − 1",
+    disponibilite: "disponibilité : cote de clôture du même bookmaker / cote prise − 1 ; et part des cas où la meilleure cote française de clôture reste ≥ 98 % de la cote prise"
+  },
+  statuts: ["Non concluant", "Indices favorables, non démontré", "Critères du protocole remplis (à confirmer sur de nouvelles données)", "Indices défavorables"]
+});
+
+/* ---------- utilitaires ---------- */
+function rng(seed){          // mulberry32
+  let a = seed >>> 0;
+  return function(){ a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function mean(a){ return a.length ? a.reduce((s,x) => s + x,0)/a.length : null; }
+function sd(a){ if (a.length < 2) return null; const m = mean(a); return Math.sqrt(a.reduce((s,x) => s + (x-m)*(x-m),0)/(a.length-1)); }
+function quantile(sorted,q){ if (!sorted.length) return null; const i = (sorted.length-1)*q, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi]-sorted[lo])*(i-lo); }
+const Z975 = 1.959963984540054;
+function tcrit(df){ const z = Z975; if (!(df >= 1)) return null; return z + (z**3+z)/(4*df) + (5*z**5+16*z**3+3*z)/(96*df*df); }   // approx. de Cornish-Fisher (df ≥ 2)
+
+// Regroupe des observations {x, g} en grappes : renvoie {ids, sum:[], cnt:[]}
+function grouper(obs){
+  const m = new Map();
+  obs.forEach(o => { let c = m.get(o.g); if (!c) { c = {s:0,n:0}; m.set(o.g,c); } c.s += o.x; c.n++; });
+  const ids = [...m.keys()].sort();
+  return {ids, sum: ids.map(i => m.get(i).s), cnt: ids.map(i => m.get(i).n)};
+}
+
+/* ---------- moyenne avec intervalle de confiance par grappes ---------- */
+// Renvoie {n, G, mean, se_naif, se_grappes, n_eff, lo, hi} ; null si aucune observation.
+function moyenneGrappes(obs, P){
+  P = P || PROTOCOLE.ic;
+  const n = obs.length; if (!n) return null;
+  const C = grouper(obs), G = C.ids.length, N = C.cnt.reduce((s,x) => s+x,0), S = C.sum.reduce((s,x) => s+x,0), m = S/N;
+  const xs = obs.map(o => o.x), sdn = sd(xs), se_naif = sdn == null ? null : sdn/Math.sqrt(n);
+  // écart-type robuste par grappes (estimateur ratio), correction G/(G-1)
+  let se_g = null;
+  if (G >= 2) { let v = 0; for (let i = 0; i < G; i++) { const r = C.sum[i] - m*C.cnt[i]; v += r*r; } se_g = Math.sqrt(v*G/(G-1))/N; }
+  const n_eff = se_g && sdn != null && se_g > 0 ? Math.min(n,(sdn*sdn)/(se_g*se_g)) : null;
+  let lo = null, hi = null;
+  if (G >= 2) {
+    const r = rng(P.graine), B = P.B, bs = new Array(B);
+    for (let b = 0; b < B; b++) { let s = 0, c = 0; for (let k = 0; k < G; k++) { const j = Math.floor(r()*G); s += C.sum[j]; c += C.cnt[j]; } bs[b] = s/c; }
+    bs.sort((a,b) => a-b); lo = quantile(bs,(1-P.niveau)/2); hi = quantile(bs,1-(1-P.niveau)/2);
+  }
+  return {n, G, mean:m, se_naif, se_grappes:se_g, n_eff, lo, hi};
+}
+
+/* ---------- test de randomisation par inversion de signe des grappes (H0 : moyenne = 0) ---------- */
+function testSigne(obs, P){
+  P = P || PROTOCOLE.test;
+  const C = grouper(obs), G = C.ids.length; if (G < 2) return null;
+  const N = C.cnt.reduce((s,x) => s+x,0), T = Math.abs(C.sum.reduce((s,x) => s+x,0)/N);
+  let ge = 0, tot = 0;
+  if (G <= P.exact_si_grappes_max) {
+    tot = 1 << G;
+    for (let mask = 0; mask < tot; mask++) { let s = 0; for (let i = 0; i < G; i++) s += (mask >> i & 1) ? -C.sum[i] : C.sum[i]; if (Math.abs(s/N) >= T - 1e-15) ge++; }
+    return {p: ge/tot, exact: true, G};
+  }
+  const r = rng(20261213); tot = P.B;
+  for (let b = 0; b < tot; b++) { let s = 0; for (let i = 0; i < G; i++) s += r() < 0.5 ? -C.sum[i] : C.sum[i]; if (Math.abs(s/N) >= T - 1e-15) ge++; }
+  return {p: (ge+1)/(tot+1), exact: false, G};
+}
+
+/* ---------- différence de deux groupes (grappes rééchantillonnées sur l'union des journées) ---------- */
+function diffGrappes(A, B, P){
+  P = P || PROTOCOLE.ic;
+  if (!A.length || !B.length) return null;
+  const ca = grouper(A), cb = grouper(B), ids = [...new Set(ca.ids.concat(cb.ids))].sort(), G = ids.length;
+  const ia = new Map(ca.ids.map((x,i) => [x,i])), ib = new Map(cb.ids.map((x,i) => [x,i]));
+  const sa = ids.map(i => ia.has(i) ? ca.sum[ia.get(i)] : 0), na = ids.map(i => ia.has(i) ? ca.cnt[ia.get(i)] : 0);
+  const sb = ids.map(i => ib.has(i) ? cb.sum[ib.get(i)] : 0), nb = ids.map(i => ib.has(i) ? cb.cnt[ib.get(i)] : 0);
+  const d = mean(A.map(o => o.x)) - mean(B.map(o => o.x));
+  const r = rng(P.graine), out = [];
+  for (let b = 0; b < P.B; b++) {
+    let SA = 0, NA = 0, SB = 0, NB = 0;
+    for (let k = 0; k < G; k++) { const j = Math.floor(r()*G); SA += sa[j]; NA += na[j]; SB += sb[j]; NB += nb[j]; }
+    if (NA && NB) out.push(SA/NA - SB/NB);
+  }
+  out.sort((a,b) => a-b);
+  return {diff: d, lo: quantile(out,0.025), hi: quantile(out,0.975), G, nA: A.length, nB: B.length};
+}
+
+/* ---------- proportion : intervalle de Wilson ---------- */
+function wilson(k, n, z){
+  z = z || Z975; if (!n) return null;
+  const p = k/n, d = 1 + z*z/n, c = p + z*z/(2*n), h = z*Math.sqrt(p*(1-p)/n + z*z/(4*n*n));
+  return {p, lo: Math.max(0,(c-h)/d), hi: Math.min(1,(c+h)/d), n, k};
+}
+
+/* ---------- corrections de comparaisons multiples ---------- */
+function holm(ps){            // renvoie les p ajustés dans l'ordre d'origine
+  const idx = ps.map((p,i) => [p,i]).sort((a,b) => a[0]-b[0]), m = ps.length, out = new Array(m);
+  let run = 0;
+  idx.forEach((e,k) => { run = Math.max(run, Math.min(1,(m-k)*e[0])); out[e[1]] = run; });
+  return out;
+}
+function benjaminiHochberg(ps){
+  const idx = ps.map((p,i) => [p,i]).sort((a,b) => a[0]-b[0]), m = ps.length, out = new Array(m);
+  let run = 1;
+  for (let k = m-1; k >= 0; k--) { run = Math.min(run, idx[k][0]*m/(k+1)); out[idx[k][1]] = Math.min(1,run); }
+  return out;
+}
+
+/* ---------- calibration ---------- */
+const lg = p => Math.log(p/(1-p)), sig = z => 1/(1+Math.exp(-z));
+const clip = p => Math.min(1-1e-6, Math.max(1e-6, p));
+function inv2(a,b,c,d){ const det = a*d - b*c; if (!(Math.abs(det) > 1e-14)) return null; return [d/det,-b/det,-c/det,a/det]; }
+// Régression logistique y ~ a + b·logit(p). Variance robuste par grappes. obs = [{p,y,g}]
+function calibration(obs){
+  const n = obs.length; if (n < 30) return {ok:false, reason:"moins de 30 observations", n};
+  const x = obs.map(o => lg(clip(o.p))), y = obs.map(o => o.y), g = obs.map(o => o.g);
+  const sx = sd(x), ys = y.reduce((s,v) => s+v,0);
+  if (!(sx > 1e-6)) return {ok:false, reason:"probabilités quasi identiques : pente non identifiable", n};
+  if (ys === 0 || ys === n) return {ok:false, reason:"un seul résultat observé", n};
+  let a = 0, b = 1, conv = false;
+  for (let it = 0; it < 60; it++) {
+    let h00 = 0, h01 = 0, h11 = 0, g0 = 0, g1 = 0;
+    for (let i = 0; i < n; i++) { const mu = sig(a + b*x[i]), w = mu*(1-mu); h00 += w; h01 += w*x[i]; h11 += w*x[i]*x[i]; g0 += y[i]-mu; g1 += (y[i]-mu)*x[i]; }
+    const iv = inv2(h00,h01,h01,h11); if (!iv) return {ok:false, reason:"matrice singulière", n};
+    const da = iv[0]*g0 + iv[1]*g1, db = iv[2]*g0 + iv[3]*g1; a += da; b += db;
+    if (Math.abs(a) > 30 || Math.abs(b) > 30) return {ok:false, reason:"séparation quasi parfaite", n};
+    if (Math.abs(da) + Math.abs(db) < 1e-10) { conv = true; break; }
+  }
+  if (!conv) return {ok:false, reason:"non convergence", n};
+  let h00 = 0, h01 = 0, h11 = 0; const gs = new Map();
+  for (let i = 0; i < n; i++) {
+    const mu = sig(a + b*x[i]), w = mu*(1-mu); h00 += w; h01 += w*x[i]; h11 += w*x[i]*x[i];
+    let s = gs.get(g[i]); if (!s) { s = [0,0]; gs.set(g[i],s); } s[0] += y[i]-mu; s[1] += (y[i]-mu)*x[i];
+  }
+  const iv = inv2(h00,h01,h01,h11), G = gs.size; let m00 = 0, m01 = 0, m11 = 0;
+  gs.forEach(s => { m00 += s[0]*s[0]; m01 += s[0]*s[1]; m11 += s[1]*s[1]; });
+  // V = bread · meat · bread × G/(G-1)
+  const f = G > 1 ? G/(G-1) : 1;
+  const B00 = iv[0]*m00 + iv[1]*m01, B01 = iv[0]*m01 + iv[1]*m11, B10 = iv[2]*m00 + iv[3]*m01, B11 = iv[2]*m01 + iv[3]*m11;
+  const v00 = (B00*iv[0] + B01*iv[1])*f, v11 = (B10*iv[2] + B11*iv[3])*f;
+  const seA = Math.sqrt(Math.max(v00,0)), seB = Math.sqrt(Math.max(v11,0)), tc = G >= 3 ? tcrit(G-1) : null;
+  const ci = (est,se) => tc == null || !isFinite(se) ? [null,null] : [est - tc*se, est + tc*se];
+  // calibration globale (pente fixée à 1) : ordonnée seule
+  let a1 = 0;
+  for (let it = 0; it < 60; it++) { let h = 0, gr = 0; for (let i = 0; i < n; i++) { const mu = sig(a1 + x[i]); h += mu*(1-mu); gr += y[i]-mu; } if (!(h > 0)) break; const d = gr/h; a1 += d; if (Math.abs(d) < 1e-10) break; }
+  const pm = mean(obs.map(o => o.p)), fm = ys/n;
+  return {ok:true, n, G, ordonnee:a, pente:b, ic_ordonnee:ci(a,seA), ic_pente:ci(b,seB), se_ordonnee:seA, se_pente:seB, ordonnee_pente1:a1, p_moyenne:pm, f_observee:fm};
+}
+// Courbe de fiabilité : intervalles de Wilson par tranche fixe.
+function fiabilite(obs, edges){
+  edges = edges || PROTOCOLE.calibration.bins;
+  const out = [];
+  for (let i = 0; i < edges.length-1; i++) {
+    const s = obs.filter(o => o.p >= edges[i] && (o.p < edges[i+1] || (i === edges.length-2 && o.p <= edges[i+1])));
+    if (!s.length) { out.push({lo_bin:edges[i], hi_bin:edges[i+1], n:0}); continue; }
+    const k = s.reduce((t,o) => t+o.y,0), w = wilson(k,s.length);
+    out.push({lo_bin:edges[i], hi_bin:edges[i+1], n:s.length, p_prevue:mean(s.map(o => o.p)), f_observee:w.p, lo:w.lo, hi:w.hi});
+  }
+  return out;
+}
+function verdictCalibration(c, P){
+  P = P || PROTOCOLE.calibration;
+  if (!c || !c.ok) return {statut:"Non concluant", raison: c ? c.reason : "aucune donnée"};
+  const [al,ah] = c.ic_ordonnee, [bl,bh] = c.ic_pente;
+  if (al == null || bl == null) return {statut:"Non concluant", raison:"trop peu de journées pour un intervalle fiable"};
+  const larges = (bh-bl) > P.largeur_max_pente || (ah-al) > P.largeur_max_ordonnee;
+  const dedans = bl >= P.bornes_pente[0] && bh <= P.bornes_pente[1] && al >= P.bornes_ordonnee[0] && ah <= P.bornes_ordonnee[1];
+  const dehors = bh < P.bornes_pente[0] || bl > P.bornes_pente[1] || ah < P.bornes_ordonnee[0] || al > P.bornes_ordonnee[1];
+  if (dehors) return {statut:"Indices défavorables", raison:"pente ou ordonnée significativement hors des bornes"};
+  if (larges) return {statut:"Non concluant", raison:"intervalles trop larges (imprécis), même si 1 est dedans"};
+  return dedans ? {statut:"Critères du protocole remplis (à confirmer sur de nouvelles données)", raison:"pente et ordonnée dans les bornes avec intervalles étroits"} : {statut:"Non concluant", raison:"intervalles étroits mais qui débordent des bornes"};
+}
+
+/* ---------- blocs chronologiques ---------- */
+// obs : [{x,g,t}] ; découpe par journées (g = 'YYYY-MM-DD') en k blocs de nombre de journées égal.
+function blocs(obs, k){
+  k = k || PROTOCOLE.blocs_temporels.k;
+  const days = [...new Set(obs.map(o => o.g))].sort(), out = [];
+  for (let b = 0; b < k; b++) {
+    const a = Math.floor(days.length*b/k), z = Math.floor(days.length*(b+1)/k), set = new Set(days.slice(a,z));
+    out.push({du: days[a] || null, au: days[z-1] || null, obs: obs.filter(o => set.has(o.g))});
+  }
+  return out;
+}
+
+/* ---------- statut du critère principal ---------- */
+// x = CLV par proposition. p_holm : p ajusté (Holm) ou null.
+function statutPrincipal(obs, p_holm, P){
+  P = P || PROTOCOLE;
+  const m = moyenneGrappes(obs);
+  if (!m) return {statut:"Non concluant", raisons:["aucune proposition avec clôture"], m:null};
+  const raisons = [], G = m.G, n = m.n;
+  const explo = n >= P.exploratoire.n_min && G >= P.exploratoire.jours_min && m.hi != null && (m.hi - m.lo)/2 <= P.exploratoire.demi_largeur_clv_max;
+  if (n < P.exploratoire.n_min) raisons.push(n + " propositions sur " + P.exploratoire.n_min + " (minimum exploratoire)");
+  if (G < P.exploratoire.jours_min) raisons.push(G + " journées indépendantes sur " + P.exploratoire.jours_min);
+  if (m.hi != null && (m.hi - m.lo)/2 > P.exploratoire.demi_largeur_clv_max) raisons.push("intervalle de confiance trop large (± " + ((m.hi-m.lo)/2*100).toFixed(1).replace(".",",") + " pts, limite ± " + (P.exploratoire.demi_largeur_clv_max*100).toFixed(1).replace(".",",") + ")");
+  if (!explo) {
+    if (m.hi != null && m.hi < 0) return {statut:"Indices défavorables", raisons:raisons.concat(["l'intervalle de confiance est entièrement négatif"]), m};
+    return {statut: m.lo != null && m.lo > 0 ? "Indices favorables, non démontré" : "Non concluant", raisons, m};
+  }
+  const bl = blocs(obs).map(b => moyenneGrappes(b.obs));
+  const pos = bl.filter(b => b && b.mean > 0).length, neg = bl.filter(b => b && b.hi != null && b.hi < 0).length;
+  const stable = pos >= 2 && neg === 0;
+  if (!stable) raisons.push("instable dans le temps (" + pos + " bloc(s) positif(s) sur 3" + (neg ? ", " + neg + " nettement négatif(s)" : "") + ")");
+  const sign = p_holm != null && p_holm < 0.05;
+  if (!sign) raisons.push("non significatif après correction de Holm (p ajusté " + (p_holm == null ? "?" : p_holm.toFixed(3).replace(".",",")) + ")");
+  if (!(m.lo > 0)) raisons.push("borne basse de l'intervalle ≤ 0");
+  if (m.lo > 0 && sign && stable) return {statut:"Critères du protocole remplis (à confirmer sur de nouvelles données)", raisons:["tous les critères principaux sont remplis ; la robustesse reste à vérifier"], m};
+  return {statut: m.hi < 0 ? "Indices défavorables" : (m.lo > 0 ? "Indices favorables, non démontré" : "Non concluant"), raisons, m};
+}
+
+return {wilson:wilson,moyenneGrappes:moyenneGrappes,PROTOCOLE:PROTOCOLE};
+})();
+var ET=(function(){
+// Étude de faisabilité 1N2 vs plus/moins 2,5 buts sur données historiques (football-data.co.uk).
+// Module AUTONOME : n'importe rien de worker.js, ne modifie ni les seuils de production, ni les six
+// variantes, ni le protocole de validation. Testé dans tests-etude.mjs. Aucun crédit API n'est utilisé.
+const REGLES = Object.freeze({thr:0.02, minOdds:1.3, maxOdds:8, minP:0.2});   // mêmes valeurs que la production (copie en lecture seule)
+
+/* ---------- retrait de marge pour n issues (n = 2 ou 3) ---------- */
+function devigN(odds, method){
+  method = method || "prop";
+  if (["prop","shin","power"].indexOf(method) < 0) return {ok:false,reason:"méthode inconnue"};
+  if (!Array.isArray(odds) || odds.length < 2) return {ok:false,reason:"cotes absentes"};
+  const n = odds.length, q = [];
+  for (const o of odds) {
+    if (typeof o !== "number" || !Number.isFinite(o)) return {ok:false,reason:"cote invalide"};
+    if (o <= 1) return {ok:false,reason:"cote ≤ 1"};
+    if (o > 1000) return {ok:false,reason:"cote aberrante"};
+    q.push(1/o);
+  }
+  const s = q.reduce((a,b) => a+b,0), margin = s - 1;
+  if (margin < -1e-9) return {ok:false,reason:"somme des probabilités implicites < 100 %"};
+  if (margin > 0.5) return {ok:false,reason:"marge anormale"};
+  const out = {ok:true,method,margin,iters:0,resid:0,param:null};
+  if (Math.abs(margin) <= 1e-9) { out.p = q.slice(); return out; }
+  let p;
+  if (method === "prop") p = q.map(x => x/s);
+  else if (method === "power") {
+    const f = k => q.reduce((a,x) => a + x**k,0) - 1;
+    let lo = 1, hi = 2, c = 0;
+    while (f(hi) > 0 && c++ < 60) { lo = hi; hi *= 2; }
+    if (f(hi) > 0) return {ok:false,reason:"puissance : pas de racine"};
+    for (let i = 0; i < 300; i++) { out.iters++; const mid = (lo+hi)/2, v = f(mid); if (v > 0) lo = mid; else hi = mid; if (Math.abs(v) < 1e-15 || hi-lo < 1e-15) break; }
+    const k = (lo+hi)/2; out.param = k; p = q.map(x => x**k);
+  } else {
+    const P = (z,x) => (Math.sqrt(z*z + 4*(1-z)*x*x/s) - z) / (2*(1-z)), g = z => q.reduce((a,x) => a + P(z,x),0) - 1;
+    let lo = 0, hi = 1 - 1e-9;
+    if (!(g(lo) > 0) || !(g(hi) < 0)) return {ok:false,reason:"Shin : pas de racine encadrée"};
+    for (let i = 0; i < 300; i++) { out.iters++; const mid = (lo+hi)/2, v = g(mid); if (v > 0) lo = mid; else hi = mid; if (Math.abs(v) < 1e-15 || hi-lo < 1e-15) break; }
+    const z = (lo+hi)/2; out.param = z; p = q.map(x => P(z,x));
+  }
+  out.resid = Math.abs(p.reduce((a,b) => a+b,0) - 1);
+  if (!(out.resid < 1e-9)) return {ok:false,reason:"non convergé"};
+  if (!p.every(x => x > 0 && x < 1)) return {ok:false,reason:"probabilité hors de ]0 ; 1["};
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q[i] > q[j] + 1e-12 && !(p[i] > p[j] - 1e-12)) return {ok:false,reason:"ordre non conservé"};
+  out.p = p; return out;
+}
+
+/* ---------- lecture du CSV ---------- */
+const COLS = {
+  x2: {po:["PSH","PSD","PSA"], pc:["PSCH","PSCD","PSCA"],
+       max:{o:["MaxH","MaxD","MaxA"], c:["MaxCH","MaxCD","MaxCA"]},
+       b365:{o:["B365H","B365D","B365A"], c:["B365CH","B365CD","B365CA"]},
+       avg:{o:["AvgH","AvgD","AvgA"], c:["AvgCH","AvgCD","AvgCA"]}},
+  ou: {po:["P>2.5","P<2.5"], pc:["PC>2.5","PC<2.5"],
+       max:{o:["Max>2.5","Max<2.5"], c:["MaxC>2.5","MaxC<2.5"]},
+       b365:{o:["B365>2.5","B365<2.5"], c:["B365C>2.5","B365C<2.5"]},
+       avg:{o:["Avg>2.5","Avg<2.5"], c:["AvgC>2.5","AvgC<2.5"]}}
+};
+const TIERS = ["max","b365","avg"];
+const TIER_LABEL = {max:"Meilleure cote du marché mondial (théorique)", b365:"Bet365 seul (bookmaker grand public)", avg:"Cote moyenne du marché"};
+function isoDate(s){
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec((s||"").trim()); if (!m) return null;
+  let y = +m[3]; if (y < 100) y += 2000;
+  return y + "-" + String(m[2]).padStart(2,"0") + "-" + String(m[1]).padStart(2,"0");
+}
+function lireCSV(text){
+  const L = String(text||"").replace(/\r/g,"").split("\n").filter(x => x.trim());
+  if (L.length < 2) return [];
+  const H = L[0].replace(/^﻿/,"").split(","), ix = {}; H.forEach((h,i) => ix[h.trim()] = i);
+  const get = (r,names) => { const a = names.map(k => ix[k] === undefined ? NaN : parseFloat(r[ix[k]])); return a.every(v => Number.isFinite(v) && v > 1.0) ? a : null; };
+  const out = [];
+  for (let i = 1; i < L.length; i++) {
+    const r = L[i].split(","), g = isoDate(r[ix.Date]); if (!g) continue;
+    const row = {g, home:r[ix.HomeTeam], away:r[ix.AwayTeam], m:{}};
+    for (const M of ["x2","ou"]) {
+      const c = COLS[M], po = get(r,c.po), pc = get(r,c.pc);
+      const mk = {po, pc, t:{}};
+      for (const T of TIERS) mk.t[T] = {o:get(r,c[T].o), c:get(r,c[T].c)};
+      row.m[M] = mk;
+    }
+    out.push(row);
+  }
+  return out;
+}
+
+/* ---------- analyse ---------- */
+// Pour un marché M et un palier T : meilleure issue du match (comme le moteur) à l'ouverture.
+function meilleure(mk, T, method, R){
+  const o = mk.t[T].o; if (!mk.po || !mk.pc || !o || o.length !== mk.po.length) return null;
+  const fo = devigN(mk.po, method), fc = devigN(mk.pc, "prop");    // référence de clôture : toujours proportionnelle
+  if (!fo.ok || !fc.ok) return null;
+  let best = null;
+  for (let i = 0; i < o.length; i++) {
+    const v = fo.p[i]*o[i] - 1;
+    const eligible = fo.p[i] >= R.minP && o[i] >= R.minOdds && o[i] <= R.maxOdds;
+    if (eligible && (!best || v > best.v)) best = {i, v, o:o[i], p:fo.p[i]};
+  }
+  const vAll = Math.max(...o.map((x,i) => fo.p[i]*x - 1));
+  const res = {vAll, best:null, margeO:fo.margin};
+  if (best) {
+    const c = mk.t[T].c, i = best.i;
+    res.best = {v:best.v, o:best.o, clv: best.o*fc.p[i] - 1, mouvement: fc.p[i] - fo.p[i],
+                vClot: c && c.length === o.length ? c[i]*fc.p[i] - 1 : null, i};
+  }
+  return res;
+}
+function analyser(rows, opts){
+  opts = opts || {}; const method = opts.method || "prop", R = Object.assign({}, REGLES, opts.regles || {});
+  const res = {method, R, n:rows.length, paliers:{}};
+  for (const T of TIERS) {
+    const commun = [];     // matchs où les DEUX marchés sont exploitables pour ce palier (mêmes matchs)
+    for (const r of rows) {
+      const a = meilleure(r.m.x2, T, method, R), b = meilleure(r.m.ou, T, method, R);
+      if (a && b) commun.push({g:r.g, s:r.s, lg:r.lg, x2:a, ou:b, mx2:r.m.x2, mou:r.m.ou});
+    }
+    const P = {n:commun.length, x2:{}, ou:{}, matchs:commun};
+    for (const M of ["x2","ou"]) {
+      const opp = commun.filter(c => c[M].best && c[M].best.v >= R.thr);
+      P[M] = {n:commun.length, opp:opp.length, flagged:opp.map(c => Object.assign({g:c.g,s:c.s,lg:c.lg}, c[M].best)),
+              vAll:commun.map(c => c[M].vAll), margeMoy: commun.reduce((s,c) => s + c[M].margeO,0)/Math.max(1,commun.length)};
+    }
+    res.paliers[T] = P;
+  }
+  return res;
+}
+function verifierRetraits(rows){
+  const out = {};
+  for (const M of ["x2","ou"]) for (const m of ["prop","shin","power"]) {
+    let n = 0, ko = 0, maxResid = 0, maxIt = 0, sumM = 0;
+    for (const r of rows) { const po = r.m[M].po; if (!po) continue; const d = devigN(po,m); n++; if (!d.ok) { ko++; continue; } maxResid = Math.max(maxResid,d.resid); maxIt = Math.max(maxIt,d.iters); sumM += d.margin; }
+    out[M + "|" + m] = {n, ko, maxResid, maxIt, margeMoy: n - ko ? sumM/(n-ko) : null};
+  }
+  return out;
+}
+
+return {devigN:devigN,lireCSV:lireCSV,analyser:analyser,verifierRetraits:verifierRetraits,TIER_LABEL:TIER_LABEL,TIERS:TIERS,REGLES:REGLES};
+})();
+var $=function(i){return document.getElementById(i)};
+function f(n,d){return n==null||isNaN(n)?"–":n.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).replace("-","−")}
+function sg(x,d){return x==null||isNaN(x)?"–":(x>0?"+":"")+f(x,d)}
+function pc(x,d){return x==null?"–":sg(x*100,d==null?1:d)+" %"}
+function pr(x,d){return x==null?"–":f(x*100,d==null?1:d)+" %"}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function tick(){return new Promise(function(r){setTimeout(r,0)})}
+function tbl(head,rows){var t=el("table","tbl"),h=el("tr");head.forEach(function(x){h.appendChild(el("th","",x))});t.appendChild(h);rows.forEach(function(r){var tr=el("tr");r.forEach(function(c){tr.appendChild(el("td","",c))});t.appendChild(tr)});return t}
+function card(tag,title,note){var c=el("div","card");c.appendChild(el("span","tag "+(tag[1]||""),tag[0]));c.appendChild(el("h2","",title));if(note)c.appendChild(el("div","note",note));$("out").appendChild(c);return c}
+function med(a){if(!a.length)return null;var b=a.slice().sort(function(x,y){return x-y}),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}
+var PCI={niveau:0.95,B:2000,graine:20261212},R=ET.REGLES,MK={x2:"1N2",ou:"Plus/moins 2,5 buts"};
+var SEAS=["1920","2021","2122","2223","2324","2425","2526","2627"],CODES=[["F1","Ligue 1"],["E0","Premier League"],["SP1","Liga"],["I1","Serie A"],["D1","Bundesliga"]];
+function kvs(c,pairs){pairs.forEach(function(x){var d=el("div","kv");d.appendChild(el("span","",x[0]));d.appendChild(el("b","",x[1]));c.appendChild(d)})}
+function rt(k,n){return n?pr(k/n):"–"}
+function wl(k,n){var w=ST.wilson(k,n);return w?pr(w.p)+" ["+f(w.lo*100,1)+" ; "+f(w.hi*100,1)+"]":"–"}
+function mci(obs){var m=ST.moyenneGrappes(obs,PCI);return m?(m.lo==null?pc(m.mean):pc(m.mean)+" ["+pc(m.lo)+" ; "+pc(m.hi)+"]"):"–"}
+
+async function run(){
+  $("out").innerHTML="";var rows=[],fetched=0,failed=[];
+  for(var i=0;i<CODES.length;i++)for(var j=0;j<SEAS.length;j++){
+    $("log").textContent="Téléchargement "+CODES[i][1]+" "+SEAS[j]+"…";
+    try{var r=await fetch(RELAY+"/hist/"+SEAS[j]+"/"+CODES[i][0]);if(!r.ok)throw 0;var txt=await r.text();if(!txt){continue}
+      var pr_=ET.lireCSV(txt);pr_.forEach(function(x){x.s=SEAS[j];x.lg=CODES[i][1]});rows=rows.concat(pr_);fetched++}catch(e){failed.push(CODES[i][0]+" "+SEAS[j])}}
+  if(!rows.length){$("log").textContent="Aucune donnée reçue : le relais est-il à jour ?";return}
+  $("log").textContent="Calcul sur "+rows.length+" matchs…";await tick();
+  var A=ET.analyser(rows,{method:"prop"});
+  /* 1. données */
+  var c1=card(["Données","real"],"Ce qui a été analysé","Fichiers publics de football-data.co.uk, lus via ton relais (aucun crédit The Odds API). Pour chaque match on garde les cotes Pinnacle d’ouverture et de clôture, et celles du marché, pour le 1N2 et pour le plus/moins 2,5 buts.");
+  var n1=rows.filter(function(r){return r.m.x2.po&&r.m.x2.pc}).length,n2=rows.filter(function(r){return r.m.ou.po&&r.m.ou.pc}).length;
+  [["Fichiers lus",fetched+" (échecs : "+(failed.length?failed.length:"0")+")"],["Matchs lus",String(rows.length)],["… avec 1N2 Pinnacle complet",String(n1)],["… avec plus/moins 2,5 Pinnacle complet",String(n2)],["Matchs communs, palier « meilleure cote »",String(A.paliers.max.n)],["Matchs communs, palier « Bet365 seul »",String(A.paliers.b365.n)],["Matchs communs, palier « cote moyenne »",String(A.paliers.avg.n)]].forEach(function(x){var d=el("div","kv");d.appendChild(el("span","",x[0]));d.appendChild(el("b","",x[1]));c1.appendChild(d)});
+  c1.appendChild(el("div","note","Tous les chiffres qui suivent comparent les deux marchés sur les mêmes matchs (un match sans l’un des deux marchés est écarté des deux). Les saisons antérieures à 2019/2020 n’ont pas de cotes Pinnacle pour le plus/moins de buts : elles sont donc exclues d’office."));
+  var bySeas={};A.paliers.b365.matchs.forEach(function(m){bySeas[m.s]=(bySeas[m.s]||0)+1});
+  c1.appendChild(tbl(["Saison","Matchs communs (Bet365)"],Object.keys(bySeas).sort().map(function(k){return [k.slice(0,2)+"/"+k.slice(2),String(bySeas[k])]})));
+  await tick();
+
+  /* 2. vérification du retrait de marge */
+  var V=ET.verifierRetraits(rows);
+  var c2=card(["Contrôle","real"],"Le retrait de marge est-il correct sur 2 issues comme sur 3 ?","Pour chaque match, la marge de Pinnacle (somme des probabilités implicites − 100 %) est retirée par les trois méthodes. Contrôle : les probabilités « justes » doivent sommer à 100 % (résidu quasi nul), l’ordre des issues doit être conservé, et aucun calcul ne doit échouer.");
+  var LBL={prop:"Proportionnelle",shin:"Shin",power:"Puissance"};
+  c2.appendChild(tbl(["Marché · méthode","Matchs","Échecs","Résidu max","Marge Pinnacle"],Object.keys(V).map(function(k){var a=k.split("|"),v=V[k];return [MK[a[0]]+" · "+LBL[a[1]],String(v.n),String(v.ko),v.maxResid.toExponential(1),pr(v.margeMoy,2)]})));
+  var ex=rows.filter(function(r){return r.m.ou.po&&r.m.x2.po})[0];
+  if(ex){var o=ex.m.ou.po,q=o.map(function(x){return 1/x}),s=q[0]+q[1],d1=ET.devigN(o,"prop"),d2=ET.devigN(o,"shin"),d3=ET.devigN(o,"power");
+    c2.appendChild(el("h3","","Exemple détaillé (plus/moins 2,5, premier match de la base)"));
+    c2.appendChild(tbl(["","Plus de 2,5","Moins de 2,5","Somme"],[["Cotes Pinnacle",f(o[0],3),f(o[1],3),""],["Probabilités implicites (1/cote)",pr(q[0],2),pr(q[1],2),pr(s,2)+" → marge "+pr(s-1,2)],["Juste · proportionnelle",pr(d1.p[0],2),pr(d1.p[1],2),pr(d1.p[0]+d1.p[1],4)],["Juste · Shin",pr(d2.p[0],2),pr(d2.p[1],2),pr(d2.p[0]+d2.p[1],4)],["Juste · puissance",pr(d3.p[0],2),pr(d3.p[1],2),pr(d3.p[0]+d3.p[1],4)],["Cote juste (prop.)",f(1/d1.p[0],3),f(1/d1.p[1],3),""]]));
+    c2.appendChild(el("div","note","À deux issues, les trois méthodes donnent des résultats très proches : la différence entre elles est surtout visible quand une issue est très improbable (cote élevée)."))}
+  await tick();
+
+  /* 3. marges */
+  var c3=card(["Données","real"],"Marges moyennes à l’ouverture","Plus la marge est faible, plus il est facile qu’une cote dépasse la cote juste. Pour la « meilleure cote du marché », la marge synthétique peut être négative : c’est le signe que le maximum de plusieurs bookmakers dépasse mécaniquement la cote juste moyenne.");
+  function margeTier(T,M){var m=A.paliers[T].matchs,s=0,n=0;m.forEach(function(x){var o=(M==="x2"?x.mx2:x.mou).t[T].o;if(o){s+=o.reduce(function(a,b){return a+1/b},0)-1;n++}});return n?s/n:null}
+  c3.appendChild(tbl(["Cotes","1N2","Plus/moins 2,5"],[["Pinnacle (référence)",pr(A.paliers.max.x2.margeMoy,2),pr(A.paliers.max.ou.margeMoy,2)],["Bet365 seul",pr(margeTier("b365","x2"),2),pr(margeTier("b365","ou"),2)],["Cote moyenne du marché",pr(margeTier("avg","x2"),2),pr(margeTier("avg","ou"),2)],["Meilleure cote (synthétique)",pr(margeTier("max","x2"),2),pr(margeTier("max","ou"),2)]]));
+  c3.appendChild(el("div","note","Repère : dans ton diagnostic en direct, les cinq bookmakers français ont pris entre 8 et 12 % de marge sur le 1N2, soit plus que Bet365 ici. Le potentiel réel avec tes bookmakers est donc probablement inférieur à ce que montre Bet365."));
+  await tick();
+
+  /* 4. fréquence */
+  var c4=card(["Simulation · données historiques","sim"],"Fréquence des opportunités ≥ +2 % à l’ouverture","Meilleure issue du match (comme le moteur), mêmes règles que la production : value ≥ 2 %, probabilité ≥ 20 %, cote entre 1,30 et 8. Marge retirée par la méthode proportionnelle. « Théorique » = meilleure cote du monde ; « Bet365 » = un bookmaker grand public réel ; « moyenne » = cote typique. Aucun palier n’est un bookmaker français.");
+  Object.keys(A.paliers).forEach(function(T){var P=A.paliers[T];c4.appendChild(el("h3","",ET.TIER_LABEL[T]));
+    ["x2","ou"].forEach(function(M){var o=P[M];c4.appendChild(el("div","note",MK[M]+" — "+P.n+" matchs"));
+      kvs(c4,[["Matchs avec ≥ 1 opportunité",o.opp+" ("+wl(o.opp,P.n)+")"],["Meilleure value médiane du match",pc(med(o.vAll))],["Matchs dont la meilleure issue est ≥ 0 %",pr(o.vAll.filter(function(v){return v>=0}).length/P.n,0)]])});
+    var diff=P.matchs.map(function(m){return {x:(m.ou.best&&m.ou.best.v>=R.thr?1:0)-(m.x2.best&&m.x2.best.v>=R.thr?1:0),g:m.g}}),dm=ST.moyenneGrappes(diff,PCI);
+    c4.appendChild(el("div","note","Écart de taux (plus/moins 2,5 − 1N2), sur les mêmes matchs, intervalle par journées : "+(dm?pc(dm.mean,2)+(dm.lo==null?"":" ["+pc(dm.lo,2)+" ; "+pc(dm.hi,2)+"]"):"–")+". Un intervalle qui contient 0 signifie qu’on ne distingue pas les deux marchés."))});
+  await tick();
+
+  /* 5. évolution à la clôture */
+  var c5=card(["Simulation · données historiques","sim"],"Que deviennent ces opportunités à la clôture ?","Une opportunité vraie résiste : Pinnacle bouge dans le sens de la cote prise (CLV positive). Une anomalie momentanée (cote erronée, cote en retard) se corrige : la CLV est négative. CLV = cote d’ouverture × probabilité juste de clôture de Pinnacle − 1.");
+  Object.keys(A.paliers).forEach(function(T){var P=A.paliers[T];c5.appendChild(el("h3","",ET.TIER_LABEL[T]));
+    ["x2","ou"].forEach(function(M){var F=P[M].flagged,n=F.length,clv=F.map(function(x){return {x:x.clv,g:x.g}}),calm=F.filter(function(x){return x.v<0.10}).map(function(x){return {x:x.clv,g:x.g}});
+      var pos=F.filter(function(x){return x.clv>0}).length,mov=F.filter(function(x){return x.mouvement>0}).length,still=F.filter(function(x){return x.vClot!=null&&x.vClot>=R.thr}).length,ext=F.filter(function(x){return x.v>=0.10}).length;
+      c5.appendChild(el("div","note",MK[M]+" — "+n+" opportunités"));
+      if(n)kvs(c5,[["CLV moyenne [IC 95 %]",mci(clv)],["CLV > 0",wl(pos,n)],["Pinnacle va dans notre sens",wl(mov,n)],["Encore ≥ 2 % à la clôture",wl(still,n)],["Value ≥ 10 % (suspectes)",String(ext)],["CLV sans les value ≥ 10 %",calm.length?mci(calm):"–"]])});
+  });
+  c5.appendChild(el("div","note","Lecture : si la CLV moyenne est négative pour la « meilleure cote du marché », la plupart des opportunités apparentes sont des cotes en retard ou erronées. Les intervalles sont calculés par journées de matchs (les matchs d’un même jour ne sont pas indépendants)."));
+  await tick();
+
+  /* 6. méthode de retrait de marge */
+  var c6=card(["Simulation · données historiques","sim"],"Sensibilité à la méthode de retrait de marge","Taux d’opportunités (≥ 1 issue à +2 % ou plus) selon la méthode, sur les mêmes matchs. À deux issues les méthodes se ressemblent ; Shin et puissance donnent un peu plus de probabilité aux favoris que la proportionnelle.");
+  var RM={};["prop","shin","power"].forEach(function(m){RM[m]=ET.analyser(rows,{method:m})});
+  c6.appendChild(tbl(["Palier · marché","Prop.","Shin","Puiss."],[].concat.apply([],["max","b365"].map(function(T){return ["x2","ou"].map(function(M){return [(T==="max"?"Théorique":"Bet365")+" · "+MK[M].replace("Plus/moins 2,5 buts","P/M 2,5")].concat(["prop","shin","power"].map(function(m){var P=RM[m].paliers[T];return rt(P[M].opp,P.n)}))})}))));
+  await tick();
+
+  /* 7. stabilité par saison */
+  var c7=card(["Simulation · données historiques","sim"],"Stabilité d’une saison à l’autre (Bet365 seul)","Si le taux varie beaucoup d’une saison à l’autre, il dépend du hasard ou d’une période particulière.");
+  var ss=Object.keys(bySeas).sort();
+  c7.appendChild(tbl(["Saison","Matchs","1N2","Plus/moins 2,5"],ss.map(function(k){var m=A.paliers.b365.matchs.filter(function(x){return x.s===k}),a=m.filter(function(x){return x.x2.best&&x.x2.best.v>=R.thr}).length,b=m.filter(function(x){return x.ou.best&&x.ou.best.v>=R.thr}).length;return [k.slice(0,2)+"/"+k.slice(2),String(m.length),rt(a,m.length),rt(b,m.length)]})));
+  await tick();
+
+  /* 8. limites */
+  var c8=card(["À lire avant de conclure",""],"Limites et biais de ces données");
+  var ul=el("ul","rs");["Aucun bookmaker français dans ces fichiers : ce qui est « exploitable avec Betclic, Winamax, Unibet, Netbet, PMU » ne peut pas être mesuré ici. Bet365 est le meilleur substitut disponible, mais ses marges sont plus basses que celles de tes bookmakers : le potentiel réel est probablement plus faible.",
+   "La « meilleure cote du marché » est le maximum de plus de vingt bookmakers, dont des erreurs de cotes, des opérateurs lents et des places qui limitent vite les comptes gagnants. Elle est rarement jouable en pratique : c’est un plafond théorique.",
+   "Biais du maximum : on retient la meilleure issue du match. Le 1N2 a trois issues et le plus/moins deux : prendre le maximum de trois valeurs bruitées donne mécaniquement un peu plus d’opportunités apparentes qu’avec deux. Cela avantage le 1N2 dans la comparaison, pas le plus/moins.",
+   "Les cotes « d’ouverture » sont celles de la collecte du fichier (quelques jours avant le match), pas une heure précise ; Pinnacle et le marché sont collectés ensemble mais sans garantie à la minute près. Ce n’est pas le moment où ton moteur regarde (analyses quelques fois par jour).",
+   "La clôture de Pinnacle est la meilleure estimation disponible de la vraie probabilité, pas une vérité parfaite.",
+   "5 championnats seulement, quelques saisons récentes (la saison en cours est incomplète). Les cotes Pinnacle du plus/moins de buts n’existent qu’à partir de 2019/2020.",
+   "On ne mesure volontairement ni gains ni ROI : la CLV est le critère retenu par le protocole de validation, et un ROI historique sur maximum de marché serait trompeur.",
+   "Résultat à ne pas sur-interpréter : une étude historique répond à « ce marché est-il plus riche en écarts ? », pas à « le système gagnera-t-il de l’argent ? »."].forEach(function(t){ul.appendChild(el("li","",t))});
+  c8.appendChild(ul);
+  $("log").textContent="Terminé ("+new Date().toLocaleTimeString("fr-FR")+"). Aucun crédit utilisé, aucune donnée modifiée."+(failed.length?" Fichiers indisponibles : "+failed.join(", "):"");
+}
+$("go").onclick=async function(){var b=this;b.disabled=true;try{await run()}catch(e){$("log").textContent="Erreur : "+e.message;console.error(e)}b.disabled=false};
+
+</script>
+<script>
+var IC={help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'};
+function ico(n){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.innerHTML=IC[n];return s}
+[].forEach.call(document.querySelectorAll("[data-i]"),function(a){a.insertBefore(ico(a.getAttribute("data-i")),a.firstChild)});
+</script>
+</body>
+</html>
