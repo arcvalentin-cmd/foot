@@ -326,15 +326,26 @@ async function run(){
 
   /* historique des analyses */
   var c4=card(["Depuis le début du suivi","real"],"Sur tout l’historique des analyses : a-t-on déjà dépassé le seuil ?","On relit les cotes enregistrées à chaque analyse (Pinnacle et meilleure cote française) pour chaque match suivi. Cela montre si une opportunité est apparue à un moment, même si elle n’a pas été proposée.");
-  var seen=0,hit=0,peak=[],nPts=0;
+  var seen=0,hit=0,peak=[],nPts=0,hits=[];
   for(var i=0;i<L.length;i++){
     var H;try{H=await api("/api/history?code="+L[i].code)}catch(e){continue}
     Object.keys(H).forEach(function(id){var h=H[id].h||[],mxv=null,mxk=null;
       h.forEach(function(pt){if(!pt.p||!pt.b)return;nPts++;KS.forEach(function(k){if(!pt.p[k]||!pt.b[k])return;var v=pt.p[k]*pt.b[k]-1;if(mxv==null||v>mxv){mxv=v;mxk=k}})});
-      if(mxv!=null){seen++;if(mxv>=THR)hit++;peak.push(mxv)}})}
+      if(mxv!=null){seen++;if(mxv>=THR){hit++;
+        var ser=h.filter(function(pt){return pt.p&&pt.b&&pt.p[mxk]&&pt.b[mxk]}).map(function(pt){return {t:pt.t,o:pt.b[mxk],fair:1/pt.p[mxk],v:pt.p[mxk]*pt.b[mxk]-1}});
+        hits.push({id:id,lg:L[i].name,c:H[id].c,k:mxk,v:mxv,ser:ser})}
+        peak.push(mxv)}})}
   kv(c4,"Matchs avec historique",String(seen));kv(c4,"Points d’analyse relus",String(nPts));
   kv(c4,"Matchs ayant atteint +2 % à au moins une analyse",hit+" ("+(seen?f(hit/seen*100,0):"–")+" %)");
   if(peak.length){peak.sort(function(a,b){return a-b});kv(c4,"Value maximale atteinte : médiane / meilleure",pc(peak[peak.length>>1])+" / "+pc(peak[peak.length-1]))}
+  if(hits.length){
+    var names={};L.forEach(function(l){l.events.forEach(function(x){names[x.e.id]=x.e.home_team+" – "+x.e.away_team})});
+    try{var SH=await api("/api/shadow");(SH.cands||[]).forEach(function(c){names[c.id.split("|")[0]]=c.match})}catch(e){}
+    c4.appendChild(el("h3","","Les matchs qui ont dépassé +2 %"));
+    hits.sort(function(a,b){return b.v-a.v}).forEach(function(h){
+      c4.appendChild(el("div","note",(names[h.id]||"match "+h.id.slice(0,6))+" · "+h.lg+" · coup d’envoi "+new Date(h.c).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · issue « "+LAB[h.k]+" »"));
+      c4.appendChild(tbl(["Photo","Cote FR","Cote juste","Value"],h.ser.map(function(p){return [new Date(p.t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),f(p.o,2),f(p.fair,2),pc(p.v)]})))});
+    c4.appendChild(el("div","note","Une value très élevée (par exemple +10 % ou plus) est presque toujours une cote erronée ou une cote qui n’a pas encore bougé après une grosse nouvelle (blessure, compo), pas une vraie aubaine. Regarde si elle s’est corrigée à la photo suivante."))}
   c4.appendChild(el("div","note","L’historique garde chaque photo prise lors d’une analyse : il ne contient pas les mouvements entre deux photos. Les matchs déjà joués sont conservés quelques jours."));
   $("log").textContent="Terminé ("+new Date().toLocaleTimeString("fr-FR")+"). Aucune donnée modifiée.";
 }
