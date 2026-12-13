@@ -30,6 +30,7 @@ h1{font:600 1.95rem/1.1 ui-serif,"New York",Georgia,serif;letter-spacing:-.01em;
 #tabs button{flex:none;width:auto;margin:0;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:.9rem;font-weight:500}
 #tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:600}
 .bar{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+.cred{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:.8rem;font-weight:600}.cred.ok{color:#59c995;border-color:rgba(89,201,149,.55)}.cred.mid{color:#e0b254;border-color:rgba(224,178,84,.6)}.cred.low{color:#e5766b;border-color:rgba(229,118,107,.6)}
 #ref{width:auto;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--tx);font-size:.86rem;font-weight:500}
 #ref:disabled{opacity:.5}
 .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
@@ -122,6 +123,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);ba
 <p class="s">Mode strict : une cote française est proposée seulement si elle dépasse la cote juste de Pinnacle (marge retirée) d’au moins 2 %, sinon NO BET.</p>
 <div id="tabs"></div>
 <div class="bar"><button id="ref">Tout actualiser</button><span class="s" id="age" style="margin:0"></span></div>
+<div id="cred" class="cred" style="display:none"></div>
 <div id="out"></div>
 <p class="s" style="margin-top:20px">Source des cotes : The Odds API.</p>
 </main>
@@ -412,6 +414,7 @@ function showSnap(S,code,errs){
 function age(c,nj){
   var m=c?Math.max(0,Math.round((Date.now()-c.t)/60000)):0;
   $("age").textContent=(c?"Analyse il y a "+m+" min"+(c.rem!=null?" · "+c.rem+" crédits":""):"")+(nj!==undefined?" · journal : "+nj:"");
+  var cr=$("cred");if(cr){if(c&&c.rem!=null){var h=Math.round(m/60);cr.style.display="inline-block";cr.className="cred "+(c.rem>150?"ok":(c.rem>50?"mid":"low"));cr.textContent="Crédits Odds API : "+c.rem+" / 500 · relevé il y a "+(m<90?m+" min":h+" h")}else cr.style.display="none"}
 }
 async function go(force){
   var lg=cur<0?null:LG[cur],btn=$("ref"),label=lg?"Actualiser":"Tout actualiser",out=$("out");
